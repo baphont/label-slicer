@@ -1,0 +1,55 @@
+﻿param([switch]$Test)
+$ErrorActionPreference='Stop'
+Push-Location -LiteralPath $PSScriptRoot
+try {
+$fw=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
+$wm=Join-Path $env:WINDIR 'System32/WinMetadata'
+$refs=@('/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.IO.Compression.dll',"/r:$fw/System.Runtime.dll","/r:$fw/System.Runtime.WindowsRuntime.dll","/r:$fw/System.Runtime.InteropServices.WindowsRuntime.dll","/r:$wm/Windows.Foundation.winmd","/r:$wm/Windows.Data.winmd","/r:$wm/Windows.Storage.winmd","/r:$wm/Windows.Graphics.winmd","/r:$wm/Windows.UI.winmd");
+$extra=@("/r:$fw/WPF/WindowsBase.dll","/r:$fw/WPF/ReachFramework.dll","/r:$fw/WPF/System.Printing.dll","/r:System.Xml.dll");
+
+$files=@('src\Main.cs','src\Artwork.cs','src\PrintSpeed.cs','src\Identity.cs','src\Layout.cs')
+New-Item -ItemType Directory -Path 'out' -Force | Out-Null
+Add-Type -AssemblyName System.Drawing
+$brand=Join-Path $PSScriptRoot 'assets/app.png'
+$iconFlag=@()
+if(Test-Path -LiteralPath $brand) {
+$img=[Drawing.Image]::FromFile($brand)
+$writer=[IO.BinaryWriter]::new([IO.File]::Create((Join-Path $PSScriptRoot 'out/tag.ico')))
+try {
+  $sizes=@(16,24,32,48,64,128,256)
+  $writer.Write([uint16]0);$writer.Write([uint16]1);$writer.Write([uint16]$sizes.Count)
+  $offset=6+16*$sizes.Count
+  $layers=[Collections.Generic.List[byte[]]]::new()
+  foreach($size in $sizes){
+    $bmp=[Drawing.Bitmap]::new($size,$size)
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    $m=[IO.MemoryStream]::new()
+    try {
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($img,[Drawing.Rectangle]::new(0,0,$size,$size))
+      $bmp.Save($m,[Drawing.Imaging.ImageFormat]::Png)
+      $layers.Add($m.ToArray())
+      $writer.Write([byte]($size%256));$writer.Write([byte]($size%256));$writer.Write([uint16]0)
+      $writer.Write([uint16]1);$writer.Write([uint16]32);$writer.Write([int]$m.Length);$writer.Write([int]$offset)
+      $offset+=$m.Length
+    } finally {$m.Dispose();$g.Dispose();$bmp.Dispose()}
+  }
+  foreach($layer in $layers){$writer.Write([byte[]]$layer)}
+} finally {$writer.Dispose();$img.Dispose()}
+$iconFlag=@('/win32icon:out\tag.ico')
+}
+
+$flags=@('/nologo','/codepage:65001','/utf8output','/platform:x64','/optimize+') + $iconFlag
+& "$fw/csc.exe" @flags /target:winexe /out:out\LabelSlicer.exe @refs @extra @files
+if ($LASTEXITCODE) {throw "App build failed"}
+if ($Test) {
+    & "$fw/csc.exe" @flags /target:exe /main:Tests /out:out\Tests.exe @refs @extra @files 'tests\Tests.cs'
+    if($LASTEXITCODE){throw "Test build failed"}
+    & './out/Tests.exe'
+    if($LASTEXITCODE){throw "Tests failed"}
+}
+$hash=(Get-FileHash 'out/LabelSlicer.exe' -Algorithm SHA256).Hash
+Set-Content -LiteralPath 'out/SHA256SUMS.txt' -Value "$hash  LabelSlicer.exe" -Encoding ASCII
+Write-Output "LabelSlicer.exe SHA-256 $hash"
+} finally {Pop-Location}

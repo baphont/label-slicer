@@ -1,0 +1,11 @@
+out/
+*.user
+*.suo
+.vs/
+*.pdf
+*.xml
+*.pdb
+*.exe
+*.tmp
+*.log
+Thumbs.db
