@@ -1,0 +1,38 @@
+name: Publish verified Windows release v1.0.0
+on:
+  push:
+    branches: [publish-v1.0.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'baphont/label-slicer' && github.actor == 'baphont'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify package and attach to the reviewed source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: baphont/label-slicer
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/baphont/label-slicer/git/blobs/ef30a9239d78924529498fa7a3cce82b7e776134 --jq .content | base64 -d > LabelSlicer.exe
+          echo '56982E2AB992FFAF3BCA7A9B58F90F5BE0BF42808360E1DE37B21806AC20CA96  LabelSlicer.exe' > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cat > notes.md <<'END'
+          Windows x64 · 繁體中文 · [jc.work](https://link.jc-factory.net/)
+
+          下載 **LabelSlicer.exe** 即可執行。原始碼和建置步驟見 [README](https://github.com/baphont/label-slicer/tree/v1.0.0)。
+
+          - 交貨便 PDF 虛線裁切、多檔預覽、逐張勾選、100 × 150 mm PDF 與列印。
+          - 整頁和 1–6 欄、1–6 列的自訂格線，可調四邊留白與間隔。
+          - 獨立 LOGO 排版，支援圖片、PDF 選頁、裁切、旋轉與鋪滿。
+
+          26 項檢查通過，含合成 PDF 和 D520 紙張設定。未實印。EXE 未做數位簽章。程式採 MIT 授權，品牌圖示權利另見 assets/NOTICE.md。
+
+          SHA-256 · LabelSlicer.exe
+
+          `56982E2AB992FFAF3BCA7A9B58F90F5BE0BF42808360E1DE37B21806AC20CA96`
+          END
+          gh release create v1.0.0 LabelSlicer.exe SHA256SUMS.txt --target 356eca48e491c407c64307eba52604753a05ef03 --title 'Label Slicer v1.0.0 · 標籤裁切與 LOGO 排版' --notes-file notes.md
