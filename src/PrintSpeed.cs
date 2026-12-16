@@ -26,14 +26,14 @@ class LogoSpeed {
   using(var ms=new MemoryStream()){x.Save(ms);ms.Position=0;return new PrintTicket(ms);}
  }
  static void Attach(PrintDocument job,byte[] data){
-  var paper=job.DefaultPageSettings.PaperSize;
+  var paper=job.DefaultPageSettings.PaperSize;bool landscape=job.DefaultPageSettings.Landscape;
   IntPtr h=GlobalAlloc(2,(UIntPtr)(uint)data.Length);if(h==IntPtr.Zero)throw new OutOfMemoryException();
   try{
    IntPtr p=GlobalLock(h);if(p==IntPtr.Zero)throw new OutOfMemoryException();
    try{Marshal.Copy(data,0,p,data.Length);}finally{GlobalUnlock(h);}
    job.PrinterSettings.SetHdevmode(h);job.DefaultPageSettings.SetHdevmode(h);
   }finally{GlobalFree(h);}
-  job.PrinterSettings.Copies=1;job.DefaultPageSettings.PaperSize=paper;job.DefaultPageSettings.Landscape=false;job.DefaultPageSettings.Margins=new Margins(0,0,0,0);
+  job.PrinterSettings.Copies=1;job.DefaultPageSettings.PaperSize=paper;job.DefaultPageSettings.Landscape=landscape;job.DefaultPageSettings.Margins=new Margins(0,0,0,0);
  }
  [DllImport("kernel32.dll")] static extern IntPtr GlobalLock(IntPtr h);
  [DllImport("kernel32.dll")] static extern bool GlobalUnlock(IntPtr h);

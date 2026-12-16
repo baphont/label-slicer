@@ -1,12 +1,23 @@
 # Label Slicer　標籤裁切
 
-**[下載 Windows x64 執行檔](https://github.com/baphont/label-slicer/releases/download/v1.0.0/LabelSlicer.exe)**　·　[版本與 SHA-256](https://github.com/baphont/label-slicer/releases/tag/v1.0.0)　·　[jc.work](https://link.jc-factory.net/)
+**[下載 Windows x64 執行檔](https://github.com/baphont/label-slicer/releases/download/v1.1.0/LabelSlicer.exe)**　·　[版本與 SHA-256](https://github.com/baphont/label-slicer/releases/tag/v1.1.0)　·　[jc.work](https://link.jc-factory.net/)
 
-把多張服務單排在一起的 PDF 拆成 **100 × 150 mm** 直式標籤。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
+把多張服務單排在一起的 PDF 拆成 自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
 
-Split shipping sheets into 100 × 150 mm thermal labels on Windows. Review each crop, select the labels you need and export a PDF or print locally. The UI is in Traditional Chinese.
+Split shipping sheets into custom-size thermal labels on Windows. Review each crop, select the labels you need and export a PDF or print locally. The UI is in Traditional Chinese.
 
 ![假單預覽，兩頁拆成八張，已勾選其中三張](docs/preview.png)
+
+## 換紙不必重新裁切
+
+按上方的 **紙張**，左側選尺寸，右側立即預覽。按 **套用尺寸** 後，待印清單和勾選會保留。標籤與 LOGO 共用紙張和四邊留白，LOGO 的角度及鋪滿方式由自己的編輯器決定。
+
+![紙張設定，選用 60 × 40 mm 並保留 2 mm 白邊](docs/paper.png)
+
+- **換常用紙**　點 100 × 150、100 × 100、80 × 50、60 × 40、50 × 30 或 40 × 30 mm。下拉選單有最近六種尺寸、4 × 6 吋（101.6 × 152.4 mm）、A6 與 A4。恢復預設可回到 100 × 150 mm、零留白。
+- **自訂紙張**　輸入寬與高，每邊 5–500 mm，可精確到 0.1 mm。中間的 ⇄ 交換寬高。四邊留白依毫米計算，套用前請檢查紙邊和條碼大小。
+- **方向與比例**　自動旋轉會在紙張與圖稿方向相反時順時針轉 90°，可取消。若裁切範本已指定轉正，則優先沿用。標籤等比例置中，不拉伸或鋪滿裁掉內容。紙張只影響輸出，原稿的偵測方式和分格由「裁切範本」控制。
+- **印表機**　選實際裝入的紙張。遇到驅動不支援時，先在驅動新增尺寸或另存 PDF。驅動有不可列印邊界時，直接列印會等比例縮進可印區。改用小紙張時，請先以樣張測試條碼辨識。
 
 ## 三種裁切方式
 
@@ -24,8 +35,8 @@ Split shipping sheets into 100 × 150 mm thermal labels on Windows. Review each 
 
 1. 拖入 PDF。點選清單預覽，按空白鍵切換勾選。「原色預覽」只會改變螢幕顯示。
 2. 核對張數、裁切範圍和條碼周圍的留白。偵測採幾何判斷，不會解碼或驗證物流條碼。
-3. 「另存 PDF」依勾選順序輸出灰階點陣 PDF，每頁 1600 × 2400 像素。若檔名已存在，請換一個檔名。用其他 PDF 閱讀器列印時選實際大小。
-4. 要直接列印，請先裝好驅動、選定 100 × 150 mm 紙張，核對印表機與張數再送印。成功交給佇列後會清除勾選。驅動回報錯誤時先檢查佇列，避免重印。
+3. 「另存 PDF」依勾選順序輸出灰階點陣 PDF，依紙張產生頁面，每毫米最多 16 像素、長邊上限 4096 像素。若檔名已存在，請換一個檔名。用其他 PDF 閱讀器列印時選實際大小。
+4. 要直接列印，請先裝好驅動、選定相符紙張，核對印表機與張數再送印。成功交給佇列後會清除勾選。驅動回報錯誤時先檢查佇列，避免重印。
 
 **LOGO 列印** 可獨立開啟自己的圖片或選取 PDF 其中一頁。支援框選、平移、縮放、旋轉、反相、黑白分界、鋪滿和另存 PDF。鋪滿時會裁掉超出的部分，條碼類素材請保留完整靜區。程式內附的示範圖是通用紙箱。
 
@@ -33,7 +44,7 @@ D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅
 
 ## 本機資料
 
-標籤處理在本機完成，沒有訂單帳號、客戶資料庫或自動上傳功能。點選底部的 jc.work 才會在瀏覽器開啟品牌連結。設定獨立放在 `%LOCALAPPDATA%\jc.work\LabelSlicer\`。其中 `layout.xml` 記錄裁切範本，`artwork.xml` 可含上次載入的圖案和印表機名稱，請勿公開。關閉程式後可移走這兩個檔案回復預設值。
+標籤處理在本機完成，沒有訂單帳號、客戶資料庫或自動上傳功能。點選底部的 jc.work 才會在瀏覽器開啟品牌連結。設定獨立放在 `%LOCALAPPDATA%\jc.work\LabelSlicer\`。其中 `paper.xml` 記錄上次套用與最近紙張，`layout.xml` 記錄裁切範本，`artwork.xml` 可含上次載入的圖案和印表機名稱，請勿公開。關閉程式後可移走對應設定檔回復預設值。
 
 ## 建置與測試
 
@@ -42,10 +53,11 @@ D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅
 ```powershell
 .\build.ps1 -Test
 .\out\LabelSlicer.exe --export input.pdf output.pdf
+.\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
 Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 ```
 
-`--export` 固定使用自動偵測，不讀取圖形介面的格線範本。成功回傳 0，轉檔失敗回傳 1，參數不完整回傳 2。合成測試會在 `out` 產生測試 PDF 和預覽，若已安裝 D520 驅動會讀取紙張設定。測試不會送出列印工作。實際紙張邊界、掃碼和速度仍需用自己的設備試印。
+`--export` 固定使用自動偵測，不讀取圖形介面的設定。省略寬高時輸出 100 × 150 mm，最後兩個數字依序代表寬與高（mm），小數點使用半形句點。成功回傳 0，轉檔失敗回傳 1，參數不完整回傳 2。合成測試會在 `out` 產生測試 PDF 和預覽，若已安裝 D520 驅動會讀取紙張設定。測試不會送出列印工作。實際紙張邊界、掃碼和速度仍需用自己的設備試印。
 
 The release executable is unsigned. Verify the downloaded file against the checksum for that release. A local rebuild may have a different hash.
 

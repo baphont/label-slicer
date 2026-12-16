@@ -16,7 +16,7 @@ using Windows.Storage;
 using Windows.Storage.Streams;
 
 class Slip {
- public string FileName; public int Page,No,Cell; public byte[] Png;
+ public string FileName; public int Page,No,Cell; public bool FixedDirection,Finished; public byte[] Png;
  public override string ToString(){return string.Format("第 {0:00} 張　原稿第 {1} 頁",No,Page)+(Cell==0?"":"　格 "+Cell);}
  public Bitmap Image(){using(var m=new MemoryStream(Png))using(var b=new Bitmap(m))return new Bitmap(b);}
 }
@@ -170,13 +170,13 @@ class Reader {
    var doc=Wait(PdfDocument.LoadFromFileAsync(file));
    for(uint n=0;n<doc.PageCount;n++){
     try{using(var page=doc.GetPage(n)){
-     if(page.Size.Width<1||page.Size.Height<1||page.Size.Height/page.Size.Width>4||page.Size.Width/page.Size.Height>8)throw new InvalidDataException("不支援此頁面比例。");
+     if(page.Size.Width<1||page.Size.Height<1||page.Size.Height/page.Size.Width>(layout.Auto?4:100)||page.Size.Width/page.Size.Height>(layout.Auto?8:100))throw new InvalidDataException("不支援此頁面比例。");
      if(!layout.Auto){
         using(var full=Render(page,Math.Min(4100,(int)(5800.0*page.Size.Width/page.Size.Height)))){
           int cell=0;
           foreach(var rect in layout.Boxes(full.Size)){
             cell++;
-            result.Add(new Slip{FileName=Path.GetFileName(name),No=result.Count+1,Page=(int)n+1,Png=Layout.Frame(full,rect,layout.Turn),Cell=cell});
+            result.Add(new Slip{FileName=Path.GetFileName(name),No=result.Count+1,Page=(int)n+1,Png=Layout.Frame(full,rect,layout.Turn),Cell=cell,FixedDirection=layout.Turn});
           }
         }
         continue;
@@ -196,37 +196,54 @@ class Reader {
 }
 
 class Output {
- public static PrintDocument Prepare(string name,List<Slip> pages){
+ public static PrintDocument Prepare(string name,List<Slip> pages){return Prepare(name,pages,new Stock());}
+ public static PrintDocument Prepare(string name,List<Slip> pages,Stock stock){
+  stock.Validate();
   if(pages.Count==0)throw new InvalidOperationException("請先勾選標籤。");
   var job=new PrintDocument();
   try{
-  job.DocumentName="jc.work 100×150 mm • "+pages.Count+" 張";
+  job.DocumentName="jc.work "+stock.Title+" • "+pages.Count+" 張";
   job.PrinterSettings.PrinterName=name;
   if(!job.PrinterSettings.IsValid)throw new Exception("請先選擇已安裝的印表機。");
   job.PrinterSettings.Copies=1; job.OriginAtMargins=false;
-  var paper=job.PrinterSettings.PaperSizes.Cast<PaperSize>().FirstOrDefault(x=>Math.Abs(x.Width-394)<=1&&Math.Abs(x.Height-591)<=1);
+  bool landscape;
+  var paper=stock.Select(job.PrinterSettings.PaperSizes.Cast<PaperSize>(),out landscape);
   var settings=job.DefaultPageSettings;
-  settings.Landscape=false; settings.Margins=new Margins(0,0,0,0);
-  settings.PaperSize=paper??new PaperSize("100 x 150 mm",394,591);
+  settings.PaperSize=paper;settings.Landscape=landscape;settings.Margins=new Margins(0,0,0,0);
   if(job.PrinterSettings.CanDuplex)job.PrinterSettings.Duplex=Duplex.Simplex;
-  var a=settings.PrintableArea;
-  if(a.Width<370||a.Height<550||a.Right>398||a.Bottom>595||a.X>11||a.Y>18)
-   throw new Exception("這台印表機沒有提供 100 × 150 mm 可列印區，請檢查紙張設定或改存 PDF。");
+  VerifyDriver(job,stock);
   int i=0;
   job.PrintPage+=(sender,e)=>{
-   if(Math.Abs(e.PageBounds.Width-394)>2||Math.Abs(e.PageBounds.Height-591)>2){e.Cancel=true;throw new Exception("驅動程式變更了紙張尺寸，已停止送印。");}
+   if(!stock.Matches(e.PageBounds.Size)){e.Cancel=true;throw new Exception("驅動程式變更了紙張尺寸，已停止送印。");}
    var g=e.Graphics;g.PageUnit=GraphicsUnit.Display;
-   using(var im=pages[i].Image()){
-    Reader.Fit(g,im,new RectangleF(-e.PageSettings.HardMarginX,-e.PageSettings.HardMarginY,10000f/25.4f,15000f/25.4f));
+   var a=e.PageSettings.PrintableArea;
+   using(var im=stock.Render(pages[i])){
+    // Respect non-printable edges without clipping a barcode.
+    var target=Stock.Fit(im.Size,new RectangleF(0,0,a.Width,a.Height));
+    Reader.Fit(g,im,target);
    }
    i++;e.HasMorePages=i<pages.Count;
   };
   return job;
   }catch{job.Dispose();throw;}
  }
+ [DllImport("kernel32.dll")] static extern IntPtr GlobalFree(IntPtr h);
+ internal static void VerifyDriver(PrintDocument job,Stock stock){
+  var handle=job.PrinterSettings.GetHdevmode(job.DefaultPageSettings);
+  try{
+   var accepted=new PageSettings(job.PrinterSettings);
+   accepted.SetHdevmode(handle);
+   var a=accepted.PrintableArea;
+   var size=stock.PrintSize;
+   if(!stock.Matches(accepted.Bounds.Size) || a.Width<=0 || a.Height<=0 ||
+      a.Right>size.Width+2 || a.Bottom>size.Height+2 ||
+      a.Width<size.Width*.55f || a.Height<size.Height*.55f)
+    throw new Exception("驅動未提供 "+stock.Title+" 的可列印區。請先在印表機設定新增相符的紙張，或改存 PDF。");
+  }finally{GlobalFree(handle);}
+ }
  static void Text(Stream s,string t){byte[] b=Encoding.ASCII.GetBytes(t);s.Write(b,0,b.Length);}
- static byte[] Compressed(Slip slip){
-  using(var img=slip.Image())using(var ms=new MemoryStream()){
+ static byte[] Compressed(Slip slip,Stock stock){
+  using(var img=stock.Render(slip))using(var ms=new MemoryStream()){
    byte[] v=Reader.Grey(img);
    // 8-bit grayscale, Flate with a zlib wrapper. No lossy JPEG recompression.
    uint a=1,b=0;
@@ -237,7 +254,10 @@ class Output {
    return ms.ToArray();
   }
  }
- public static void Save(string path,List<Slip> slips){
+ public static void Save(string path,List<Slip> slips){Save(path,slips,new Stock());}
+ public static void Save(string path,List<Slip> slips,Stock stock){
+  var px=stock.Pixels;
+  string w=Stock.Points(stock.Width),h=Stock.Points(stock.Height);
   if(slips.Count==0)throw new InvalidOperationException("沒有選取標籤。");
   if(File.Exists(path))throw new IOException("檔案已存在，請更換檔名。");
   var tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -249,11 +269,11 @@ class Output {
     for(int i=0;i<slips.Count;i++)Text(s,(3+3*i)+" 0 R ");
     Text(s,"] >>\nendobj\n");
     for(int i=0;i<slips.Count;i++){
-     start();Text(s,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 283.464567 425.19685] /Resources << /XObject << /Label "+(5+i*3)+" 0 R >> >> /Contents "+(4+i*3)+" 0 R >>\nendobj\n");
-     string op="q 283.464567 0 0 425.19685 0 0 cm /Label Do Q\n";
+     start();Text(s,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+w+" "+h+"] /Resources << /XObject << /Label "+(5+i*3)+" 0 R >> >> /Contents "+(4+i*3)+" 0 R >>\nendobj\n");
+     string op="q "+w+" 0 0 "+h+" 0 0 cm /Label Do Q\n";
      start();Text(s,"<< /Length "+op.Length+" >>\nstream\n"+op+"endstream\nendobj\n");
-     byte[] data=Compressed(slips[i]);
-     start();Text(s,"<< /Type /XObject /Subtype /Image /Width 1600 /Height 2400 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length "+data.Length+" >>\nstream\n");
+     byte[] data=Compressed(slips[i],stock);
+     start();Text(s,"<< /Type /XObject /Subtype /Image /Width "+px.Width+" /Height "+px.Height+" /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length "+data.Length+" >>\nstream\n");
      s.Write(data,0,data.Length);Text(s,"\nendstream\nendobj\n");
     }
     long end=s.Position;Text(s,"xref\n0 "+(offsets.Count+1)+"\n0000000000 65535 f \n");
@@ -272,9 +292,9 @@ class LabelsForm:Form {
   base.OnHandleCreated(e);int enabled=1;
   if(DwmSetWindowAttribute(Handle,20,ref enabled,4)!=0)DwmSetWindowAttribute(Handle,19,ref enabled,4);
  }
- static Bitmap ForDisplay(Slip slip,bool white){
-  if(white)return slip.Image();
-  using(var input=slip.Image())using(var attr=new ImageAttributes()){
+ Bitmap ForDisplay(Slip slip,bool white){
+  if(white)return stock.Render(slip);
+  using(var input=stock.Render(slip))using(var attr=new ImageAttributes()){
    // Only the on-screen bitmap is transformed. Never change the label used by Output.
    var result=new Bitmap(input.Width,input.Height);
    var tint=new ColorMatrix();
@@ -292,6 +312,9 @@ class LabelsForm:Form {
  readonly List<Slip> labels=new List<Slip>();
  readonly Label status=new Label(), info=new Label(), number=new Label(), source=new Label(),empty=new Label();
  Layout layout=global::Layout.Load();
+ Stock stock=Stock.Load();
+ readonly Button sizeButton=new Button();
+ readonly Label orientation=new Label();
  string[] currentFiles;
  readonly Button layoutButton=new Button(),logoButton=new Button();
  readonly Button print=new Button(),save=new Button(),previous=new Button(),next=new Button(),choose=new Button(),all=new Button(),none=new Button(),refresh=new Button();
@@ -318,22 +341,29 @@ class LabelsForm:Form {
   var top=AnchorStyles.Top|AnchorStyles.Left;var bottom=AnchorStyles.Bottom|AnchorStyles.Left;var lr=AnchorStyles.Left|AnchorStyles.Right;
   AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer   ·   jc.work";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
   var work=Screen.FromPoint(Cursor.Position).WorkingArea;
-  ClientSize=new Size(902,730);MinimumSize=new Size(740,575);AllowDrop=true;
+  ClientSize=new Size(902,730);MinimumSize=new Size(760,575);AllowDrop=true;
   var head=new Panel{BackColor=Color.FromArgb(14,30,34)}; Put(this,head,0,0,902,66,top|lr);
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   head.Paint+=(s,e)=>Identity.Paint(e.Graphics,18,14,38);
   Caption(head,new Label(),"Label Slicer",68,0,158,66,new Font("Segoe UI",16,FontStyle.Bold),dark,top);
-  Caption(head,new Label(),"100 × 150 mm",718,0,166,66,new Font("Segoe UI",11,FontStyle.Bold),dark,AnchorStyles.Top|AnchorStyles.Right).TextAlign=ContentAlignment.MiddleRight;
+  Btn(head,sizeButton,"紙張   "+stock.Title+"  ▾",390,14,202,38,Color.FromArgb(23,62,64),teal,top);
+  sizeButton.AccessibleName="列印尺寸";
+  sizeButton.Click+=(s,e)=>{
+   if(busy)return;
+   using(var editor=new StockEditor(stock,list.SelectedItem as Slip,null,null)){
+    if(editor.ShowDialog(this)==DialogResult.OK)SetStock(editor.Result);
+   }
+  };
   Btn(head,layoutButton,"裁切範本",235,14,145,38,bg,teal,top);
   layoutButton.Click+=(s,e)=>EditLayout();
   layoutButton.Text=layout.Title;
 
-  Btn(head,logoButton,"LOGO 列印",390,14,116,38,bg,teal,top);
+  Btn(head,logoButton,"LOGO 列印",770,14,116,38,bg,teal,AnchorStyles.Top|AnchorStyles.Right);
   logoButton.Click+=(s,e)=>{
    if(busy)return;
    try{
     string file=Identity.Settings("artwork.xml");
-    using(var win=new LogoForm(printers.Text,file))win.ShowDialog(this);
+    using(var win=new LogoForm(printers.Text,file)){win.ShowDialog(this);SetStock(win.Paper);}
    }catch(Exception err){MessageBox.Show(this,"開啟 LOGO 版面失敗："+err.Message,"LOGO 列印");}
   };
   var left=new Panel{BackColor=paper};Put(this,left,0,66,335,624,top|bottom);
@@ -353,7 +383,7 @@ class LabelsForm:Form {
    TextRenderer.DrawText(ev.Graphics,text,normal,ev.Bounds,dark,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis);
   };
   printers.BackColor=bg;printers.ForeColor=dark;printers.FlatStyle=FlatStyle.Flat;printers.Font=normal;printers.DropDownWidth=390;Put(left,printers,18,465,299,32,bottom);
-  Caption(left,new Label(),"直式標籤　•　每張 1 份",18,494,191,30,normal,Color.FromArgb(168,190,191),bottom);
+  Caption(left,orientation,stock.Detail,18,494,191,30,normal,Color.FromArgb(168,190,191),bottom);
   original.ForeColor=dark;Put(left,original,212,494,112,30,bottom);
   original.CheckedChanged+=(s,e)=>ShowLabel();
   Btn(left,save,"另存 PDF",18,530,299,35,bg,teal,bottom);
@@ -383,6 +413,11 @@ class LabelsForm:Form {
   Shown+=(s,e)=>{FindPrinters();if(args.Length>0)OpenFiles(args);};
   UpdateButtons();
  }
+ internal void SetStock(Stock value){
+  stock=value;sizeButton.Text="紙張   "+stock.Title+"  ▾";
+  orientation.Text=stock.Detail;ShowLabel();
+  status.Text="紙張 "+stock.Title+"。已保留勾選，請核對預覽和實際裝紙。";
+ }
  void EditLayout(){
   if(busy)return;
   using(var dialog=new LayoutEditor(layout,currentFiles==null?null:currentFiles[0])){
@@ -410,7 +445,7 @@ class LabelsForm:Form {
   int n=list.CheckedItems.Count,i=list.SelectedIndex;
   original.Enabled=!busy&&labels.Count>0;save.Enabled=!busy&&n>0;print.Enabled=save.Enabled&&printers.SelectedIndex>=0;
   previous.Enabled=!busy&&i>0;next.Enabled=!busy&&i>=0&&i+1<labels.Count;
-  layoutButton.Enabled=logoButton.Enabled=choose.Enabled=refresh.Enabled=printers.Enabled=list.Enabled=!busy;
+  sizeButton.Enabled=layoutButton.Enabled=logoButton.Enabled=choose.Enabled=refresh.Enabled=printers.Enabled=list.Enabled=!busy;
   none.Enabled=all.Enabled=!busy&&labels.Count>0;
   info.Text="已勾選 "+n+" / "+labels.Count;
   print.Text="列印勾選的 "+n+" 張";
@@ -442,10 +477,10 @@ class LabelsForm:Form {
  async void Export(){
   if(busy)return;
   var picked=list.CheckedItems.Cast<Slip>().ToList();if(picked.Count==0)return;
-  using(var dlg=new SaveFileDialog{Title="另存標籤 PDF",Filter="PDF|*.pdf",InitialDirectory=folder,FileName=stem+"－100x150mm.pdf",OverwritePrompt=false}){
+  using(var dlg=new SaveFileDialog{Title="另存標籤 PDF",Filter="PDF|*.pdf",InitialDirectory=folder,FileName=stem+"－"+stock.FilePart+".pdf",OverwritePrompt=false}){
    if(dlg.ShowDialog(this)!=DialogResult.OK)return;
    string path=dlg.FileName;
-   try{SetBusy(true,"正在製作標籤 PDF…");await Task.Run(()=>Output.Save(path,picked));SetBusy(false,"已另存 "+picked.Count+" 張："+Path.GetFileName(path));}
+   try{SetBusy(true,"正在製作標籤 PDF…");await Task.Run(()=>Output.Save(path,picked,stock));SetBusy(false,"已另存 "+picked.Count+" 張："+Path.GetFileName(path));}
    catch(Exception e){Error(e);}
   }
  }
@@ -453,12 +488,15 @@ class LabelsForm:Form {
   if(busy||printers.SelectedIndex<0)return;
   var picked=list.CheckedItems.Cast<Slip>().ToList();if(picked.Count==0)return;
   string printer=printers.SelectedItem.ToString();
-  if(!Identity.Confirm(this,printer,picked.Count))return;
+  bool started=false;
   try{
-   SetBusy(true,"正在送往 "+printer+"…");status.Refresh();
-   using(var job=Output.Prepare(printer,picked)){job.PrintController=new StandardPrintController();job.Print();}
+   using(var job=Output.Prepare(printer,picked,stock)){
+    if(!Identity.Confirm(this,printer,picked.Count,stock))return;
+    SetBusy(true,"正在送往 "+printer+"…");status.Refresh();
+    job.PrintController=new StandardPrintController();started=true;job.Print();
+   }
    SelectAll(false);SetBusy(false,"已交給 "+printer+" 佇列，共 "+picked.Count+" 張。已清除勾選，避免重印。");
-  }catch(Exception ex){SelectAll(false);Error(new Exception("列印未確認。重印前請先查看印表機佇列。\n"+ex.Message));}
+  }catch(Exception ex){if(!started){Error(ex);return;}SelectAll(false);Error(new Exception("列印未確認。重印前請先查看印表機佇列。\n"+ex.Message));}
  }
 }
 
@@ -467,9 +505,16 @@ static class Program {
  [STAThread]static int Main(string[] args){
   try{
    if(args.Length>0&&args[0]=="--export"){
-    if(args.Length!=3)return 2;
+    if(args.Length!=3&&args.Length!=5)return 2;
+    var paper=new Stock();
+    if(args.Length==5){
+     var culture=System.Globalization.CultureInfo.InvariantCulture;
+     var style=System.Globalization.NumberStyles.AllowDecimalPoint;
+     if(!decimal.TryParse(args[3],style,culture,out paper.Width)||!decimal.TryParse(args[4],style,culture,out paper.Height))return 2;
+     try{paper.Validate();}catch(InvalidDataException){return 2;}
+    }
     var batch=Task.Run(()=>Reader.Read(new[]{args[1]})).GetAwaiter().GetResult();
-    Output.Save(args[2],batch);return 0;
+    Output.Save(args[2],batch,paper);return 0;
    }
    SetProcessDPIAware();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
    Application.Run(new LabelsForm(args));return 0;

@@ -7,7 +7,7 @@ $wm=Join-Path $env:WINDIR 'System32/WinMetadata'
 $refs=@('/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.IO.Compression.dll',"/r:$fw/System.Runtime.dll","/r:$fw/System.Runtime.WindowsRuntime.dll","/r:$fw/System.Runtime.InteropServices.WindowsRuntime.dll","/r:$wm/Windows.Foundation.winmd","/r:$wm/Windows.Data.winmd","/r:$wm/Windows.Storage.winmd","/r:$wm/Windows.Graphics.winmd","/r:$wm/Windows.UI.winmd");
 $extra=@("/r:$fw/WPF/WindowsBase.dll","/r:$fw/WPF/ReachFramework.dll","/r:$fw/WPF/System.Printing.dll","/r:System.Xml.dll");
 
-$files=@('src\Main.cs','src\Artwork.cs','src\PrintSpeed.cs','src\Identity.cs','src\Layout.cs')
+$files=@('src\Main.cs','src\Artwork.cs','src\PrintSpeed.cs','src\Identity.cs','src\Layout.cs','src\Stock.cs')
 New-Item -ItemType Directory -Path 'out' -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
 $brand=Join-Path $PSScriptRoot 'assets/app.png'

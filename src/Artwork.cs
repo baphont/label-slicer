@@ -104,16 +104,19 @@ public sealed class Artwork {
    if(display){g.ResetTransform();using(var shade=new SolidBrush(Color.FromArgb(102,40,61,68)))g.FillRectangle(shade,area);}
   }finally{g.Restore(saved);}
  }
- internal Slip Make(Bitmap mono){
-  using(var b=new Bitmap(1600,2400))using(var m=new MemoryStream()){
-   b.SetResolution(406.4f,406.4f);using(var g=Graphics.FromImage(b))Draw(g,mono,new RectangleF(0,0,1600,2400),false);
+ internal Slip Make(Bitmap mono){return Make(mono,new Stock());}
+ internal Slip Make(Bitmap mono,Stock paper){
+  var px=paper.Pixels;
+  using(var b=new Bitmap(px.Width,px.Height))using(var m=new MemoryStream()){
+   using(var g=Graphics.FromImage(b)){g.Clear(Color.White);Draw(g,mono,paper.Inset(new RectangleF(Point.Empty,px)),false);}
    var gray=Reader.Grey(b);if(!gray.Any(p=>p<128))throw new Exception("標籤沒有可列印的圖案，請調整位置或黑白分界。");
-   b.Save(m,ImageFormat.Png);return new Slip{Png=m.ToArray(),No=1,Page=1,FileName=Name};
+   b.Save(m,ImageFormat.Png);return new Slip{Png=m.ToArray(),Finished=true,No=1,Page=1,FileName=Name};
   }
  }
 }
 
 class LogoCanvas:Control {
+ public Stock Paper=Stock.Load();
  public Artwork Model;public Bitmap Source,Mono;
  public bool Trim,White;
  public RectangleF Selection;
@@ -121,7 +124,7 @@ class LogoCanvas:Control {
  Point start;float sx,sy;
  public LogoCanvas(){DoubleBuffered=true;ResizeRedraw=true;BackColor=Color.FromArgb(10,16,20);Cursor=Cursors.SizeAll;}
  public RectangleF Area(){
-  float ratio=Trim?(float)Source.Width/Source.Height:2f/3;
+  float ratio=Trim?(float)Source.Width/Source.Height:(float)(Paper.Width/Paper.Height);
   float w=Math.Max(1,Math.Min(Width-20,(Height-20)*ratio)),h=w/ratio;
   return new RectangleF((Width-w)*.5f,(Height-h)*.5f,w,h);
  }
@@ -133,7 +136,7 @@ class LogoCanvas:Control {
  protected override void OnPaint(PaintEventArgs e){
   if(Source==null||Mono==null)return;
   var g=e.Graphics;var a=Area();
-  if(!Trim)Model.Draw(g,Mono,a,!White);
+  if(!Trim){g.FillRectangle(Brushes.White,a);Model.Draw(g,Mono,Paper.Inset(a),!White);}
   else{
    Reader.Fit(g,Source,a);
    var r=new RectangleF(a.X+Selection.X*a.Width,a.Y+Selection.Y*a.Height,Selection.Width*a.Width,Selection.Height*a.Height);
@@ -153,6 +156,7 @@ class LogoCanvas:Control {
    float x1=Clamp((start.X-a.X)/a.Width,0,1),y1=Clamp((start.Y-a.Y)/a.Height,0,1),x2=Clamp((e.X-a.X)/a.Width,0,1),y2=Clamp((e.Y-a.Y)/a.Height,0,1);
    Selection=RectangleF.FromLTRB(Math.Min(x1,x2),Math.Min(y1,y2),Math.Max(x1,x2),Math.Max(y1,y2));
   }else{
+   a=Paper.Inset(a);
    if(Model.AutoFill)Model.Pan(Mono,a,sx,sy,e.X-start.X,e.Y-start.Y);else{Model.X=Clamp(sx+(e.X-start.X)/a.Width,-3,3);Model.Y=Clamp(sy+(e.Y-start.Y)/a.Height,-3,3);}
    if(Changed!=null)Changed();
   }Invalidate();
@@ -234,6 +238,7 @@ sealed class LogoPdfPicker:Form {
 
 class LogoForm:Form {
  readonly Color fg=Color.FromArgb(224,237,236),mint=Color.FromArgb(77,222,199),card=Color.FromArgb(23,33,38),bg=Color.FromArgb(10,16,20),muted=Color.FromArgb(161,185,190);
+ internal Stock Paper {get{return canvas.Paper;}}
  internal Artwork model;internal LogoCanvas canvas=new LogoCanvas();
  internal ComboBox device=new ComboBox(),speed=new ComboBox(),density=new ComboBox();
  internal NumericUpDown zoom,angle,threshold,copies;
@@ -275,8 +280,16 @@ class LogoForm:Form {
   side.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom;
   var main=Put(this,new Panel{BackColor=bg},348,0,542,690);
   main.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Right;
-  Txt(side,"LOGO 列印",20,10,202,40).Font=new Font(Font.FontFamily,16,FontStyle.Bold);
-  Txt(side,"100 × 150 mm",212,10,115,40).ForeColor=mint;
+  Txt(side,"LOGO",20,10,84,40).Font=new Font("Segoe UI",14,FontStyle.Bold);
+  Button paperButton=null;
+  paperButton=Btn(side,"紙張   "+Paper.Title+"  ▾",105,10,207,38,()=>{
+   using(var editor=new StockEditor(Paper,null,model,canvas.Mono)){
+    if(editor.ShowDialog(this)!=DialogResult.OK)return;
+    canvas.Paper=editor.Result;paperButton.Text="紙張   "+Paper.Title+"  ▾";
+    canvas.Invalidate();note.Text="已套用 "+Paper.Title+"，主清單同步使用。";
+   }
+  });
+  paperButton.AccessibleName="列印尺寸";
   Btn(side,"載入圖片 / PDF",20,58,156,40,Pick,true);
   Btn(side,"示範圖案",184,58,128,40,()=>Import(null));
   filename=Txt(side,"",20,100,293,28);filename.ForeColor=muted;
@@ -305,6 +318,12 @@ class LogoForm:Form {
   var speedNote=Txt(side,"D520 送印時暫調速度和濃度，送完還原。請勿同時送其他列印。",20,547,295,36);speedNote.ForeColor=muted;speedNote.Font=new Font(Font.FontFamily,9);
   export=Btn(side,"另存 PDF",20,585,111,47,Export);
   print=Btn(side,"列印 LOGO",139,585,173,47,PrintLogo,true);
+  print.Paint+=(o,e)=>{
+   if(!print.Enabled){
+    e.Graphics.Clear(Color.FromArgb(32,45,51));
+    TextRenderer.DrawText(e.Graphics,print.Text,print.Font,print.ClientRectangle,muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+   }
+  };
   Btn(side,"回到清單",20,641,110,36,Close);
   Identity.Footer(side,134,641,178,36,false);
   hint=Txt(main,"拖曳移動，滾輪縮放",14,9,286,41);hint.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -346,6 +365,7 @@ class LogoForm:Form {
   density.SelectedIndex=density.Enabled?model.Density+1:0;
   speed.SelectedIndex=speed.Enabled?model.Speed:0;
   print.Enabled=!canvas.Trim&&device.SelectedIndex>=0;
+  print.BackColor=print.Enabled?mint:Color.FromArgb(32,45,51);
   loading=was;
  }
  void Turn(int delta){int v=(int)angle.Value+delta;angle.Value=v>180?v-360:v< -180?v+360:v;}
@@ -410,27 +430,27 @@ class LogoForm:Form {
   model.Fit();EndCrop();Sync();Mark();
  }
  void Export(){
-  using(var d=new SaveFileDialog{Filter="PDF|*.pdf",FileName="LOGO－100x150mm.pdf",OverwritePrompt=false}){
+  using(var d=new SaveFileDialog{Filter="PDF|*.pdf",FileName="LOGO－"+Paper.FilePart+".pdf",OverwritePrompt=false}){
    if(d.ShowDialog(this)!=DialogResult.OK)return;
-   try{Output.Save(d.FileName,new List<Slip>{model.Make(canvas.Mono)});note.Text="已另存一張 100 × 150 mm LOGO。";}
+   try{Output.Save(d.FileName,new List<Slip>{model.Make(canvas.Mono,Paper)},Paper);note.Text="已另存一張 "+Paper.Title+" LOGO。";}
    catch(Exception e){MessageBox.Show(this,e.Message,"LOGO");}
   }
  }
  void PrintLogo(){
   if(device.SelectedIndex<0||canvas.Trim||!print.Enabled)return;
   int count=(int)copies.Value;string printer=device.Text;
-  if(!Identity.Confirm(this,printer,count))return;
   bool started=false;
   try{
    Persist();print.Enabled=false;UseWaitCursor=true;
-   var slip=model.Make(canvas.Mono);
-   using(var doc=Output.Prepare(printer,Enumerable.Repeat(slip,count).ToList())){
-    doc.DocumentName="jc.work LOGO • "+count+" 張";
+   var slip=model.Make(canvas.Mono,Paper);
+   using(var doc=Output.Prepare(printer,Enumerable.Repeat(slip,count).ToList(),Paper)){
+    if(!Identity.Confirm(this,printer,count,Paper))return;
+    doc.DocumentName="jc.work LOGO "+Paper.Title+" • "+count+" 張";
     doc.PrintController=new StandardPrintController();
-    LogoSpeed.Run(doc,speed.SelectedIndex,density.SelectedIndex-1,()=>{started=true;doc.Print();});
+    LogoSpeed.Run(doc,speed.SelectedIndex,density.SelectedIndex-1,()=>{Output.VerifyDriver(doc,Paper);started=true;doc.Print();});
    }
    note.Text="已送入 "+printer+" 佇列，"+count+" 張。";
   }catch(Exception e){MessageBox.Show(this,(started?"請先核對佇列再重印。\n":"")+e.Message,"LOGO 列印",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
-  finally{UseWaitCursor=false;print.Enabled=true;}
+  finally{UseWaitCursor=false;RefreshSpeed();}
  }
 }

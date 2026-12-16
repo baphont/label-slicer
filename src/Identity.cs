@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("Label Slicer")]
 [assembly: AssemblyCompany("jc.work")]
 [assembly: AssemblyCopyright("Copyright 2026 jc.work")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";
@@ -21,8 +21,8 @@ internal static class Identity {
         Directory.CreateDirectory(dir);
         return Path.Combine(dir,name);
     }
-    public static bool Confirm(IWin32Window owner,string device,int count) {
-        return MessageBox.Show(owner,device+"\n100 × 150 mm　共 "+count+" 張\n\n確認送印？",
+    public static bool Confirm(IWin32Window owner,string device,int count,Stock paper) {
+        return MessageBox.Show(owner,device+"\n"+paper.Title+"　共 "+count+" 張\n"+paper.Detail+"\n\n確認送印？",
             "列印確認",MessageBoxButtons.OKCancel,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)==DialogResult.OK;
     }

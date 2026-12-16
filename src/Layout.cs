@@ -39,17 +39,10 @@ public sealed class Layout {
     }
     public static byte[] Frame(Bitmap page,Rectangle cell,bool turn) {
         using(var part=page.Clone(cell,PixelFormat.Format32bppArgb))
-        using(var dst=new Bitmap(1600,2400))
         using(var buffer=new MemoryStream()){
+            // Keep each crop in its original aspect ratio until the output paper is known.
             if(turn && part.Width>part.Height)part.RotateFlip(RotateFlipType.Rotate90FlipNone);
-            dst.SetResolution(406.4f,406.4f);
-            using(var g=Graphics.FromImage(dst)){
-                g.Clear(Color.White);
-                float k=Math.Min(1600f/part.Width,2400f/part.Height);
-                float w=part.Width*k,h=part.Height*k;
-                Reader.Fit(g,part,new RectangleF((1600-w)/2,(2400-h)/2,w,h));
-            }
-            dst.Save(buffer,ImageFormat.Png);return buffer.ToArray();
+            part.Save(buffer,ImageFormat.Png);return buffer.ToArray();
         }
     }
     public static Layout Load() {
