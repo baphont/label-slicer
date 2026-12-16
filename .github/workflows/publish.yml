@@ -1,0 +1,40 @@
+name: Publish verified Windows release v1.1.0
+on:
+  push:
+    branches: [publish-v1.1.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'baphont/label-slicer' && github.actor == 'baphont'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify package and attach to the reviewed source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: baphont/label-slicer
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/baphont/label-slicer/git/blobs/b038229d39dd589e2ba0e2f6e0fe3df2c109ec6d --jq .content | base64 -d > LabelSlicer.exe
+          echo '19511639160F042CC176F2943111209BB569893BF53ADEC63B6ECD5FB5B31357  LabelSlicer.exe' > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cat > notes.md <<'END'
+          Windows x64 · 繁體中文 · [jc.work](https://link.jc-factory.net/)
+
+          下載 **LabelSlicer.exe** 即可執行。原始碼和建置步驟見 [README](https://github.com/baphont/label-slicer/tree/v1.1.0)。
+
+          - 主畫面與 LOGO 左上方都可直接點「紙張」。輸入 5–500 mm 寬高，支援小數一位、四邊留白、寬高交換及等比例自動旋轉。
+          - 常用六種標籤一鍵選取，另有 4 × 6 吋、A6、A4 與最近六種尺寸。切換紙張保留待印勾選。
+          - 新增即時預覽、驅動尺寸檢查和命令列寬高參數。首次使用仍是 100 × 150 mm。
+
+          ![60 × 40 mm 紙張設定](https://raw.githubusercontent.com/baphont/label-slicer/v1.1.0/docs/paper.png)
+
+          56 項檢查通過，含合成 PDF 和 D520 紙張設定。未實印。EXE 未做數位簽章。程式採 MIT 授權，品牌圖示權利另見 assets/NOTICE.md。
+
+          SHA-256 · LabelSlicer.exe
+
+          `19511639160F042CC176F2943111209BB569893BF53ADEC63B6ECD5FB5B31357`
+          END
+          gh release create v1.1.0 LabelSlicer.exe SHA256SUMS.txt --target ee90e209d11f15db3a3b4879d9ec754b11cf133b --title 'Label Slicer v1.1.0 · 自訂紙張與即時預覽' --notes-file notes.md
