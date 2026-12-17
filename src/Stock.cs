@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
@@ -98,7 +98,7 @@ public sealed class Stock {
     }
 }
 
-sealed class StockEditor:Form {
+sealed class StockEditor:WindowFrame {
     readonly Color mint=Color.FromArgb(77,222,199),ink=Color.FromArgb(10,16,20),card=Color.FromArgb(23,33,38);
     readonly NumericUpDown wide,tall,pad;
     readonly ComboBox recent=new ComboBox();
@@ -134,7 +134,7 @@ sealed class StockEditor:Form {
         art=model;fixedDirection=slip!=null && slip.FixedDirection;
         image=art!=null?mono:slip==null?null:slip.Image();
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="列印尺寸｜JC.WORK";Font=new Font("Microsoft JhengHei UI",10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
-        StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
+        StartPosition=FormStartPosition.CenterParent;
         MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(690,460);
         TextAt("列印尺寸",22,13,156,36).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
         TextAt("單位  mm",230,18,90,28).ForeColor=mint;
@@ -148,7 +148,7 @@ sealed class StockEditor:Form {
         recent.DrawItem+=(o,e)=>{
             if(e.Index<0)return;
             bool hi=(e.State & DrawItemState.Selected)!=0 && (e.State & DrawItemState.ComboBoxEdit)==0;
-            using(var brush=new SolidBrush(hi?Color.FromArgb(23,62,64):ink))e.Graphics.FillRectangle(brush,e.Bounds);
+            using(var brush=new SolidBrush(Tea.Light?(hi?Tea.Box:Tea.Card):(hi?Color.FromArgb(23,62,64):ink)))e.Graphics.FillRectangle(brush,e.Bounds);
             TextRenderer.DrawText(e.Graphics,recent.Items[e.Index].ToString(),Font,e.Bounds,ForeColor,TextFormatFlags.Left|TextFormatFlags.VerticalCenter);
         };
         recent.Items.Add("最近使用與其他紙張…");
@@ -162,12 +162,12 @@ sealed class StockEditor:Form {
         recent.SelectedIndexChanged+=(o,e)=>{if(recent.SelectedIndex>0){int n=recent.SelectedIndex-1;recent.SelectedIndex=0;if(n<historyCount)Set(choices[n]);else UseSize(choices[n]);}};
         wide=Field("寬度",22,194,115,5);tall=Field("高度",201,194,115,5);
         Act("⇄",146,219,46,()=>Set(new Stock{Width=tall.Value,Height=wide.Value,Margin=pad.Value,Rotate=turn.Checked})).AccessibleName="交換寬高";
-        pad=Field("四邊留白",22,271,115,0);
+        pad=Field("四邊留白",22,271,115,0);pad.Enabled=art==null||!art.AutoFill;
         turn.Text="自動旋轉標籤";Add(turn,155,295,169,34);turn.CheckedChanged+=(o,e)=>RefreshStock();
         turn.Enabled=art==null&&!fixedDirection;
         if(!turn.Enabled)turn.Text=art!=null?"沿用 LOGO 角度":"沿用裁切方向";
-        TextAt("標籤與 LOGO 共用紙張。",22,350,300,30).ForeColor=Color.FromArgb(168,190,191);
-        Add(sheet,340,22,328,268);sheet.BackColor=ink;sheet.Paint+=Preview;
+        TextAt(art!=null && art.AutoFill?"LOGO 自動鋪滿會忽略四邊留白。":"標籤與 LOGO 共用紙張。",22,350,300,30).ForeColor=Color.FromArgb(168,190,191);
+        Toolbar(this,8,14,50,false);TextAt("預覽",340,10,164,34);Add(sheet,340,52,328,238);sheet.BackColor=ink;sheet.Paint+=Preview;
         summary=TextAt("",340,296,328,35);summary.TextAlign=ContentAlignment.MiddleCenter;summary.ForeColor=mint;
         warning=TextAt("",340,330,328,54);warning.TextAlign=ContentAlignment.MiddleCenter;
         Act("恢復預設",22,400,115,()=>Set(new Stock()));
@@ -176,7 +176,7 @@ sealed class StockEditor:Form {
             try{Result.Save();DialogResult=DialogResult.OK;}
             catch(Exception ex){MessageBox.Show(this,ex.Message,"無法儲存尺寸");}
         });
-        apply.BackColor=mint;apply.ForeColor=ink;AcceptButton=apply;Set(initial);
+        apply.BackColor=mint;apply.ForeColor=ink;AcceptButton=apply;Set(initial);Tea.Dialog(this);
     }
     protected override void Dispose(bool disposing){
         if(disposing&&art==null&&image!=null)image.Dispose();
@@ -193,13 +193,13 @@ sealed class StockEditor:Form {
         Result=new Stock{Width=decimal.Round(wide.Value,1),Height=decimal.Round(tall.Value,1),Margin=decimal.Round(pad.Value,1),Rotate=turn.Checked};
         foreach(var b in Controls.OfType<Button>().Where(b=>b.Tag!=null)){
             bool chosen=(string)b.Tag==Result.FilePart;
-            b.BackColor=chosen?Color.FromArgb(23,72,69):ink;
-            b.FlatAppearance.BorderColor=mint;b.FlatAppearance.BorderSize=chosen?1:0;
+            b.BackColor=Tea.Light?Tea.Box:chosen?Color.FromArgb(23,72,69):ink;
+            b.FlatAppearance.BorderColor=Tea.Accent;b.FlatAppearance.BorderSize=chosen?1:0;
         }
         summary.Text=Result.Direction+"   ·   "+Result.Title;
         try{
             Result.Validate();apply.Enabled=true;warning.ForeColor=ForeColor;
-            warning.Text=image==null?"示意圖  ·  虛線內為可排版範圍":art!=null?"保留旋轉與鋪滿設定，請檢查邊緣。":
+            warning.Text=image==null?"示意圖  ·  虛線內為可排版範圍":art!=null?"右側有白邊，可試著將寬度加大 3～5 mm。\n紙張尺寸會同步套用至標籤。":
                 (!fixedDirection&&Result.ShouldRotate(image.Size)?"旋轉 90°  ·  ":"")+"等比例置中，請核對條碼大小。";
         }catch(InvalidDataException e){apply.Enabled=false;warning.ForeColor=Color.Salmon;warning.Text=e.Message;}
         sheet.Invalidate();
@@ -209,7 +209,7 @@ sealed class StockEditor:Form {
         var g=e.Graphics;
         var page=Stock.Fit(Result.Pixels,new RectangleF(18,18,sheet.Width-36,sheet.Height-36));
         g.FillRectangle(Brushes.White,page);var inner=Result.Inset(page);
-        if(art!=null)art.Draw(g,image,inner,false);
+        if(art!=null)art.Draw(g,image,art.Layout(Result,page),false,Result);
         else if(image!=null){
             if(!fixedDirection&&Result.ShouldRotate(image.Size)){
                 g.TranslateTransform(inner.Right,inner.Y);g.RotateTransform(90);

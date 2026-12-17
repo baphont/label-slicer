@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("Label Slicer")]
 [assembly: AssemblyCompany("jc.work")]
 [assembly: AssemblyCopyright("Copyright 2026 jc.work")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.3.0")]
+[assembly: AssemblyFileVersion("1.2.3.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";
@@ -21,29 +21,11 @@ internal static class Identity {
         Directory.CreateDirectory(dir);
         return Path.Combine(dir,name);
     }
-    public static bool Confirm(IWin32Window owner,string device,int count,Stock paper) {
-        return MessageBox.Show(owner,device+"\n"+paper.Title+"　共 "+count+" 張\n"+paper.Detail+"\n\n確認送印？",
+    public static bool Confirm(IWin32Window owner,string device,int count,Stock paper,string detail=null) {
+        return MessageBox.Show(owner,device+"\n"+paper.Title+"　共 "+count+" 張\n"+(detail??paper.Detail)+"\n\n確認送印？",
             "列印確認",MessageBoxButtons.OKCancel,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)==DialogResult.OK;
     }
-    public static void Footer(Control parent,int x,int y,int width,int height,bool anchor=true) {
-        var link=new LinkLabel {
-            Text=width>240?"jc.work   ·   link.jc-factory.net  ↗":"jc.work   ↗",
-            AccessibleName="jc.work 連結頁", Tag=Link, TextAlign=ContentAlignment.MiddleCenter,
-            Font=new Font("Segoe UI",10,FontStyle.Bold),
-            BackColor=Color.FromArgb(23,46,49), LinkColor=Color.FromArgb(104,232,209),
-            ActiveLinkColor=Color.White,VisitedLinkColor=Color.FromArgb(104,232,209),
-            LinkBehavior=LinkBehavior.HoverUnderline, Cursor=Cursors.Hand
-        };
-        link.SetBounds(x,y,width,height);
-        if(anchor) link.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
-        link.LinkClicked+=(s,e)=>{
-            try { Process.Start(new ProcessStartInfo(Link){ UseShellExecute=true }); }
-            catch { MessageBox.Show(parent,Link,"jc.work"); }
-        };
-        parent.Controls.Add(link);
-    }
-
     // Match the executable icon even when the executable is moved.
     public static void Paint(Graphics g,float x,float y,float side) {
         using(var icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)){

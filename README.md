@@ -4,17 +4,25 @@
 
 Windows 標籤裁切工具
 
-**[下載 Windows x64 執行檔](https://github.com/baphont/label-slicer/releases/download/v1.1.1/LabelSlicer.exe)**　·　[版本與 SHA-256](https://github.com/baphont/label-slicer/releases/tag/v1.1.1)　·　[jc.work](https://link.jc-factory.net/)
+**[下載 Label Slicer v1.2.3 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[jc.work](https://link.jc-factory.net/)
 
 把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
 
 Split shipping sheets into custom-size thermal labels on Windows. Review each crop, select the labels you need and export a PDF or print locally. The UI is in Traditional Chinese.
 
-![假單預覽，兩頁拆成八張，已勾選其中三張](docs/preview.png)
+## 無標題列介面
+
+拖曳頂端空白處移動視窗，雙擊可最大化或還原。右鍵開啟視窗選單，按右上角 × 關閉。左下角可切換配色。
+
+| 深色 · 原配色 | 淺色 · 焙茶 |
+| --- | --- |
+| ![Label Slicer dark](docs/preview.png) | ![Label Slicer light](docs/light.png) |
+
+[小視窗預覽](docs/compact.png)
 
 ## 換紙不必重新裁切
 
-按上方的 **紙張**，左側選尺寸，右側立即預覽。按 **套用尺寸** 後，待印清單和勾選會保留。標籤與 LOGO 共用紙張和四邊留白，LOGO 的角度及鋪滿方式由自己的編輯器決定。
+按上方的 **紙張**，左側選尺寸，右側立即預覽。按 **套用尺寸** 後，待印清單和勾選會保留。標籤與 LOGO 共用紙張。LOGO 開啟自動鋪滿時忽略四邊留白，關閉後會沿用原本的留白。
 
 ![紙張設定，選用 60 × 40 mm 並保留 2 mm 白邊](docs/paper.png)
 
@@ -43,6 +51,13 @@ Split shipping sheets into custom-size thermal labels on Windows. Review each cr
 4. 要直接列印，請先裝好驅動、選定相符紙張，核對印表機與張數再送印。成功交給佇列後會清除勾選。驅動回報錯誤時先檢查佇列，避免重印。
 
 **LOGO 列印** 可獨立開啟自己的圖片或選取 PDF 其中一頁。支援框選、平移、縮放、旋轉、反相、黑白分界、鋪滿和另存 PDF。鋪滿時會裁掉超出的部分，條碼類素材請保留完整靜區。程式內附的示範圖是通用紙箱。
+
+
+| 深色 · 原配色 | 淺色 · 焙茶 |
+| --- | --- |
+| ![LOGO dark](docs/logo-dark.png) | ![LOGO light](docs/logo-light.png) |
+
+**自動鋪滿**　開啟後，縮放欄會改成「出血量」。預設每邊 1.0 mm，可調 0～3 mm。圖案等比例放大，可拖曳選擇保留的部分。預覽和 PDF 顯示裁切後的紙面，直接列印時會多送出邊緣圖案供驅動裁切。原圖自帶的白框可先用「框選裁切」去掉。若實印右側仍有白邊，可試著將紙張寬度比實際尺寸加大 3～5 mm。這是紙張寬度的總增量，與每邊出血量分開設定。紙張尺寸會同步套用到寄件標籤。印表機無法印到的區域仍可能留白。
 
 D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅動。如有手動指定，程式會嘗試在送印後還原設定，期間請勿同時安排其他列印工作。其他印表機依原驅動設定運作。
 

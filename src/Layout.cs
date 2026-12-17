@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Drawing;
@@ -66,7 +66,7 @@ public sealed class Layout {
     }
 }
 
-internal sealed class LayoutEditor : Form {
+internal sealed class LayoutEditor : WindowFrame {
     readonly ComboBox mode=new ComboBox();
     readonly NumericUpDown[] numbers=new NumericUpDown[8];
     readonly CheckBox rotate=new CheckBox();
@@ -88,7 +88,7 @@ internal sealed class LayoutEditor : Form {
     }
     internal LayoutEditor(Layout current,string path) {
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="裁切範本｜JC.WORK";ClientSize=new Size(740,510);
-        FormBorderStyle=FormBorderStyle.FixedDialog;
+        Toolbar(this,8,14,50,false);Txt("預覽",340,10,164,34);
         StartPosition=FormStartPosition.CenterParent;MinimizeBox=MaximizeBox=false;
         BackColor=ink;ForeColor=Color.White;Font=new Font("Microsoft JhengHei UI",10);
         AutoScaleMode=AutoScaleMode.None;
@@ -115,13 +115,13 @@ internal sealed class LayoutEditor : Form {
             try{Result=Read();Result.Save(Identity.Settings("layout.xml"));DialogResult=DialogResult.OK;}
             catch(Exception ex){hint.Text=ex.Message;}
         };
-        Add(sheet,340,18,378,432);sheet.BackColor=Color.FromArgb(9,18,23);
+        Add(sheet,340,52,378,398);sheet.BackColor=Color.FromArgb(9,18,23);
         sheet.Paint+=Draw;
         var caption=Txt(path==null?"版面示意  ·  將套用至所有頁面":"載入第一頁…",340,451,375,40);
         caption.TextAlign=ContentAlignment.MiddleCenter;
         mode.SelectedIndex=current.Auto?0:(current.Columns==1&&current.Rows==1?1:2);
         mode.SelectedIndexChanged+=(s,e)=>RefreshGrid();
-        rotate.CheckedChanged+=(s,e)=>RefreshGrid();initial=false;RefreshGrid();
+        rotate.CheckedChanged+=(s,e)=>RefreshGrid();initial=false;RefreshGrid();Tea.Dialog(this);
         if(path!=null) Shown+=async (s,e)=>{
             try{
                 Bitmap loaded=await Task.Run(()=>{int count;return Reader.LogoPage(path,1,false,out count);});
@@ -147,7 +147,7 @@ internal sealed class LayoutEditor : Form {
         for(int i=0;i<8;i++)numbers[i].Enabled=mode.SelectedIndex==2 || (mode.SelectedIndex==1&&i>=2&&i<6);
         rotate.Enabled=mode.SelectedIndex>0;
         try{
-            var a=Read();hint.ForeColor=mint;apply.Enabled=true;
+            var a=Read();hint.ForeColor=Tea.Accent;apply.Enabled=true;
             hint.Text=a.Auto?"依外框、條碼特徵及虛線自動裁切。":
                 "每頁 "+(a.Rows*a.Columns)+" 張，先左後右。\n套用後會重設所有勾選，請取消空格。";
         }catch(Exception ex){hint.ForeColor=Color.Salmon;hint.Text=ex.Message;apply.Enabled=false;}

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using System.IO;
 using System.Linq;
@@ -51,6 +51,10 @@ class Tests {
         window.StartPosition=FormStartPosition.Manual;
         window.Location=new Point(-20000,-20000);
         window.ShowInTaskbar=false;window.Opacity=0;window.Show();Application.DoEvents();window.Refresh();
+        var frame=(WindowFrame)window;
+        Check(frame.HasClientFrame(),"native caption removed: "+Path.GetFileName(path));
+        var close=frame.CloseButton;
+        Check(close.Parent.ClientRectangle.Contains(close.Bounds) && !close.Parent.Controls.Cast<Control>().Any(c=>c!=close&&c.Visible&&c.Bounds.IntersectsWith(close.Bounds)),"X clear of toolbar controls: "+Path.GetFileName(path));
         using(var b=new Bitmap(window.ClientSize.Width,window.ClientSize.Height)){
             using(var holder=new Bitmap(window.Width,window.Height)){
                 window.DrawToBitmap(holder,new Rectangle(Point.Empty,window.Size));
@@ -66,12 +70,70 @@ class Tests {
     static T Get<T>(object o,string name){
         return (T)o.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public).GetValue(o);
     }
+    static bool DarkEdges(Bitmap im){
+        int x=im.Width-1,y=im.Height-1;
+        for(int i=0;i<=x;i++)if(im.GetPixel(i,0).G>=128||im.GetPixel(i,y).G>=128)return false;
+        for(int j=0;j<=y;j++)if(im.GetPixel(0,j).G>=128||im.GetPixel(x,j).G>=128)return false;
+        return true;
+    }
+    static void FullLogo(string dir){
+        var stock=new Stock{Width=102,Height=152,Margin=2};
+        var model=new Artwork{Angle=90,AutoFill=true};
+        var area=new RectangleF(0,0,400,600);
+        var bounds=new Size(401,598);
+        using(var src=new Bitmap(4096,2731)){
+            using(var g=Graphics.FromImage(src))g.Clear(Color.Black);
+            var slip=model.Make(src,stock);
+            using(var raster=stock.Render(slip))Check(DarkEdges(raster),"rotated edge coverage, 102 x 152");
+            var pdf=Path.Combine(dir,"solid-logo.pdf");
+            Output.Save(pdf,new List<Slip>{slip},stock);
+            using(var page=Task.Run(()=>{int n;return Reader.LogoPage(pdf,1,false,out n);}).GetAwaiter().GetResult())
+                Check(DarkEdges(page),"PDF edges after decoding");
+            var full=model.MakeForPrint(src,stock);
+            using(var im=full.Image()){
+                var target=Output.PrintTarget(full,im.Size,bounds,area);
+                Check(full.EdgePixels==new Size(16,16)&&target.Right>=404&&target.Bottom>=603.9f&&target.Left<=-3.9f,"one mm overscan at D520 driver bounds");
+            }
+            using(var sim=new Bitmap(812,1218)){
+                using(var g=Graphics.FromImage(sim)){
+                    g.Clear(Color.White);g.ScaleTransform(2.03f,2.03f);
+                    Output.DrawPage(g,full,stock,bounds,area);
+                }
+                Check(DarkEdges(sim),"every edge covered at 203 dpi");
+            }
+            using(var canvas=new LogoCanvas{Paper=stock,Model=model,White=true,Size=new Size(542,574)})
+            using(var preview=new Bitmap(canvas.Width,canvas.Height)){
+                canvas.Replace(new Bitmap(src));canvas.DrawToBitmap(preview,canvas.ClientRectangle);
+                using(var part=preview.Clone(Rectangle.Round(canvas.Area()),PixelFormat.Format32bppArgb))
+                    Check(DarkEdges(part),"LOGO white preview has no right stripe");
+            }
+            model.AutoFill=false;
+            var manual=model.MakeForPrint(src,stock);
+            using(var page=stock.Render(manual))Check(!manual.FullBleed && stock.Margin==2 && page.GetPixel(20,50).G==255,"manual LOGO retains margin");
+            Check(Output.PrintTarget(new Slip(),stock.Pixels,bounds,area)==Stock.Fit(stock.Pixels,area),"shipping labels keep fit");
+        }
+        var small=new Stock{Width=60,Height=40,Margin=2};
+        using(var src=new Bitmap(120,80)){
+            using(var g=Graphics.FromImage(src))g.Clear(Color.Black);
+            foreach(var angle in new[]{0,90,31,-90})foreach(var edge in new[]{0m,1m}){
+                var art=new Artwork{AutoFill=true,Angle=angle,Bleed=edge};
+                art.Pan(src,new RectangleF(Point.Empty,small.Pixels),0,0,10000,-10000,small);
+                using(var result=art.Make(src,small).Image())Check(DarkEdges(result),"extreme drag, angle "+angle+" bleed "+edge);
+            }
+        }
+    }
     [STAThread] static int Main(){
         try{
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-"+Guid.NewGuid().ToString("N").Substring(0,8));
             Directory.CreateDirectory(dir);Identity.TestHome=dir;
+            return Run(dir);
+        }catch(Exception e){Console.Error.WriteLine(e);return 1;}
+    }
+    // Do not let the JIT initialize the theme from a real profile before TestHome is set.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static int Run(string dir){
             var input=Path.Combine(dir,"sample.pdf");
             var output=Path.Combine(dir,"result.pdf");
             Output.Save(input,new List<Slip>{Sample(1),Sample(5)});
@@ -161,6 +223,12 @@ class Tests {
             Check(manual.Count==8 && manual[3].Cell==4 && manual[4].Cell==1,"grid order across pages");
             var single=new Layout{Auto=false,Columns=1,Rows=1};
             Check(Task.Run(()=>Reader.Read(new[]{input},single)).GetAwaiter().GetResult().Count==2,"single page mode");
+            using(var picker=new LogoPdfPicker(input)){
+                Capture(picker,Path.Combine(dir,"picker.png"));
+                picker.CloseButton.PerformClick();
+                Check(picker.IsDisposed,"X closes page picker");
+            }
+            FullLogo(dir);
             string png=Path.Combine(dir,"sample.png");
             using(var sample=Identity.Sample())sample.Save(png,ImageFormat.Png);
             var art=new Artwork{Picture=Artwork.Import(png),AutoFill=true,Angle=31};
@@ -172,7 +240,7 @@ class Tests {
             using(var original=art.GetImage())using(var mono=art.Mono(original)){
                 var actual=art.Make(mono,custom);
                 using(var page=custom.Render(actual)){
-                    Check(page.Size==custom.Pixels && page.GetPixel(20,50).G==255,"LOGO respects paper and margin");
+                    Check(page.Size==custom.Pixels && actual.FullBleed && art.Layout(custom,new RectangleF(0,0,300,200)).Width==300,"LOGO fills entire paper");
                 }
                 Output.Save(Path.Combine(dir,"logo-wide.pdf"),new List<Slip>{actual},custom);
                 using(var dialog=new StockEditor(custom,null,art,mono))Capture(dialog,Path.Combine(dir,"logo-paper.png"));
@@ -181,25 +249,52 @@ class Tests {
             Check(Artwork.Load(xml).AutoFill && Artwork.Load(xml).Angle==31,"artwork persists separately");
             using(var window=new LabelsForm(new string[0])){
                 Check(window.Text=="Label Slicer｜JC.WORK" && window.Icon!=null,"window branding");
-                var link=window.Controls.OfType<LinkLabel>().Single();
-                Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text.StartsWith("jc.work"),"footer URL and credit");
+                var bar=window.Controls["teaBar"];var link=(Button)bar.Controls["teaLink"];
+                Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text=="" && link.AccessibleName=="JC.WORK","footer URL and credit");
                 var labels=Get<List<Slip>>(window,"labels");labels.AddRange(slips);
                 var list=Get<CheckedListBox>(window,"list");
                 foreach(var slip in slips)list.Items.Add(slip,slip.No<=3);
                 list.SelectedIndex=0;
                 Check(Get<PictureBox>(window,"preview").Image!=null && !Get<Button>(window,"print").Enabled,"preview, print disabled without printer");
                 Capture(window,Path.Combine(dir,"preview.png"));
+                var pic=link.Image;
+                var open=Get<Button>(window,"choose");
+                Check(open.BackColor==Color.FromArgb(77,222,199) && window.BackColor==Color.FromArgb(10,16,20),"native colour scheme on launch");
+                var oldTint=((Bitmap)Get<PictureBox>(window,"preview").Image).GetPixel(0,0);
+                ((RadioButton)bar.Controls["teaLight"]).Checked=true;
+                Check(Tea.Light && link.Image!=pic && !((RadioButton)bar.Controls["teaDark"]).Checked && list.CheckedItems.Count==3,"light mode, logo swap and preserved selection");
+                Capture(window,Path.Combine(dir,"light.png"));
+                ((RadioButton)bar.Controls["teaDark"]).Checked=true;
+                Check(!Tea.Light && File.ReadAllText(Identity.Settings("appearance.txt"))=="dark","dark selection persists");
+                Check(open.BackColor==Color.FromArgb(77,222,199) && window.BackColor==Color.FromArgb(10,16,20) &&
+                    oldTint==((Bitmap)Get<PictureBox>(window,"preview").Image).GetPixel(0,0),"original accent, background and preview restored");
                 window.SetStock(custom);
                 Check(list.CheckedItems.Count==3 && list.SelectedIndex==0 && Get<PictureBox>(window,"preview").Image.Size==custom.Pixels,"changing paper preserves selection and preview");
+                var logoButton=Get<Button>(window,"logoButton");
+                Check(window.CloseButton.Left>logoButton.Right && window.CloseButton.Top==logoButton.Top && window.CloseButton.Left-logoButton.Right<24,"close next to LOGO print");
+                Check(window.IsGrip(logoButton.Parent,new Point(620,23)) && !window.IsGrip(logoButton,new Point(755,24)) && !window.IsGrip(window.CloseButton,new Point(868,25)),"drag hit areas exclude buttons");
+                Check(window.EdgeAt(new Point(1,1))==5 && window.EdgeAt(new Point(window.Width-1,window.Height-1))==10 && window.EdgeAt(new Point(100,80))==0,"corner and interior hit test");
+                var sized=WindowFrame.Stretch(window.Bounds,new Point(999,999),5,window.MinimumSize);
+                Check(sized.Right==window.Right && sized.Bottom==window.Bottom && sized.Size==window.MinimumSize,"resize respects minimum and opposite corner");
+                var normal=window.Bounds;
+                window.ToggleSize();Application.DoEvents();
+                Check(window.WindowState==FormWindowState.Maximized,"maximize from header");
+                window.ToggleSize();Application.DoEvents();
+                Check(window.WindowState==FormWindowState.Normal && window.Size==normal.Size,"restore from header");
                 window.Size=window.MinimumSize;
                 var paperButton=Get<Button>(window,"sizeButton");
                 Check(!paperButton.Bounds.IntersectsWith(Get<Button>(window,"logoButton").Bounds) && !paperButton.Bounds.IntersectsWith(Get<Button>(window,"layoutButton").Bounds),"no overlapping toolbar buttons at minimum width");
-                Check(!Get<Label>(window,"status").Bounds.IntersectsWith(link.Bounds),"footer at minimum width");
+                Check(!Get<Label>(window,"status").Bounds.IntersectsWith(bar.Bounds),"footer at minimum width");
+                Check(window.CloseButton.Left>logoButton.Right && logoButton.Left>paperButton.Right,"minimum width toolbar spacing");
+                Capture(window,Path.Combine(dir,"compact.png"));
+                window.CloseButton.PerformClick();
+                Check(window.IsDisposed,"X closes main window");
             }
             using(var editor=new LayoutEditor(grid,null)){
                 var bitmap=Task.Run(()=>Reader.LogoPage(input,1,false,out count)).GetAwaiter().GetResult();
                 typeof(LayoutEditor).GetField("page",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(editor,bitmap);
                 Capture(editor,Path.Combine(dir,"grid.png"));
+                editor.CloseButton.PerformClick();Check(editor.IsDisposed,"X closes grid editor");
             }
             if(System.Drawing.Printing.PrinterSettings.InstalledPrinters.Cast<string>().Contains(LogoSpeed.Printer)){
                 using(var job=Output.Prepare(LogoSpeed.Printer,subset)){
@@ -224,12 +319,25 @@ class Tests {
             }else Console.WriteLine("SKIP D520 driver not installed");
             custom.Save();
             using(var logo=new LogoForm("",xml)){
-                Check(logo.model.AutoFill && logo.Controls.OfType<Panel>().SelectMany(p=>p.Controls.OfType<LinkLabel>()).Any(),"LOGO view and footer");
+                Check(logo.model.AutoFill && logo.Controls["teaBar"].Controls["teaLink"]!=null,"LOGO view and footer");
                 Check(logo.Paper.Title==custom.Title && Math.Abs(logo.canvas.Area().Width/logo.canvas.Area().Height-1.5)<.01,"shared LOGO stock and canvas ratio");
                 Check(logo.Text=="LOGO 列印｜JC.WORK" && logo.Icon!=null,"artwork branding");
                 Capture(logo,Path.Combine(dir,"art.png"));
+                ((RadioButton)logo.Controls["teaBar"].Controls["teaLight"]).Checked=true;
+                Capture(logo,Path.Combine(dir,"art-light.png"));
+                var tip=(Label)logo.Controls.Find("logoPaperTip",true).Single();
+                Check(tip.Visible && tip.Text.Contains("3～5 mm") && tip.Parent.Controls.Cast<Control>().All(c=>c==tip||!c.Visible||!c.Bounds.IntersectsWith(tip.Bounds)),"LOGO paper hint clear of controls");
+                Check(TextRenderer.MeasureText(tip.Text,tip.Font).Width<=tip.ClientSize.Width,"LOGO paper hint fits");
+                var bleed=Get<NumericUpDown>(logo,"bleed");
+                Check(bleed.Visible && bleed.Value==1m && !Get<NumericUpDown>(logo,"zoom").Visible,"automatic bleed replaces zoom");
+                bleed.Value=1.4m;logo.fill.Checked=false;
+                Check(!bleed.Visible && Get<NumericUpDown>(logo,"zoom").Visible,"manual zoom restored");
+                logo.fill.Checked=true;
+                Check(logo.Persist() && Artwork.Load(xml).Edge==1.4m,"custom bleed round trip");
+                logo.BeginCrop();logo.CloseButton.PerformClick();
+                Check(!logo.IsDisposed && !logo.canvas.Trim,"close cancels active crop first");
+                logo.CloseButton.PerformClick();Check(logo.IsDisposed,"X leaves LOGO editor");
             }
             Console.WriteLine("PASS "+passed+" checks, no jobs sent. "+dir);return 0;
-        }catch(Exception e){Console.Error.WriteLine(e);return 1;}
     }
 }

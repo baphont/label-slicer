@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.IO;
 using System.Text;
@@ -15,9 +15,19 @@ public sealed class Artwork {
  public string Name="示範圖案",Device="";
  public int Speed=0,Density=-1,Angle=0,Zoom=94,Cut=145;
  public bool AutoFill;
+ public decimal Bleed=1m;
+ internal decimal Edge {get{return Math.Max(0m,Math.Min(3m,Bleed));}}
+ internal RectangleF Layout(Stock paper,RectangleF page){return AutoFill?page:paper.Inset(page);}
+ // Keep the crop and drag limits identical in the editor, stock preview, PDF and print.
+ SizeF Extra(Stock paper,RectangleF area){
+  if(!AutoFill || paper==null)return SizeF.Empty;
+  return new SizeF(area.Width*(float)(Edge/paper.Width),area.Height*(float)(Edge/paper.Height));
+ }
  public float PanX,PanY;
  // 全部以標籤的四角投影到原圖座標，旋轉後也不產生空角。
- float CoverScale(Bitmap image,RectangleF area,out double marginX,out double marginY){
+ float CoverScale(Bitmap image,RectangleF area,Stock paper,out double marginX,out double marginY){
+  var extra=Extra(paper,area);
+  area.Inflate(extra.Width,extra.Height);
   double t=Angle*Math.PI/180,co=Math.Abs(Math.Cos(t)),si=Math.Abs(Math.Sin(t));
   double w=area.Width*co+area.Height*si,h=area.Width*si+area.Height*co;
   double scale=Math.Max(w/image.Width,h/image.Height);
@@ -25,8 +35,8 @@ public sealed class Artwork {
   marginY=Math.Max(0,(image.Height*scale-h)*.5);
   return (float)scale;
  }
- public void Pan(Bitmap image,RectangleF area,float originX,float originY,int dx,int dy){
-  double mx,my;CoverScale(image,area,out mx,out my);
+ public void Pan(Bitmap image,RectangleF area,float originX,float originY,int dx,int dy,Stock paper=null){
+  double mx,my;CoverScale(image,area,paper,out mx,out my);
   double t=Angle*Math.PI/180,co=Math.Cos(t),si=Math.Sin(t);
   PanX=mx<.0001?0:(float)Math.Max(-1,Math.Min(1,originX+(dx*co+dy*si)/mx));
   PanY=my<.0001?0:(float)Math.Max(-1,Math.Min(1,originY+(dy*co-dx*si)/my));
@@ -36,7 +46,7 @@ public sealed class Artwork {
  public float X=0,Y=0,Left=0,Top=0,Width=1,Height=1;
  public byte[] Picture;
  public void Fit(){X=0;Y=0;PanX=PanY=0;Zoom=94;}
- public void Reset(){AutoFill=false;Angle=0;Left=0;Top=0;Width=1;Height=1;Negative=false;Cut=145;Fit();}
+ public void Reset(){Bleed=1m;AutoFill=false;Angle=0;Left=0;Top=0;Width=1;Height=1;Negative=false;Cut=145;Fit();}
  public static Artwork Load(string path){
   if(!File.Exists(path))return new Artwork();
   using(var s=File.OpenRead(path))
@@ -87,30 +97,51 @@ public sealed class Artwork {
   }finally{b.UnlockBits(data);}
   return b;
  }
- public void Draw(Graphics g,Bitmap mono,RectangleF area,bool display){
+ internal static void PaintEdge(Graphics g,Bitmap image,RectangleF dest){
+  // At the image boundary GDI+ otherwise interpolates against transparent pixels.
+  g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+  g.PixelOffsetMode=PixelOffsetMode.Half;
+  using(var attr=new ImageAttributes()){
+   attr.SetWrapMode(WrapMode.TileFlipXY);
+   var corners=new[]{new PointF(dest.Left,dest.Top),new PointF(dest.Right,dest.Top),new PointF(dest.Left,dest.Bottom)};
+   g.DrawImage(image,corners,new RectangleF(0,0,image.Width,image.Height),GraphicsUnit.Pixel,attr);
+  }
+ }
+ public void Draw(Graphics g,Bitmap mono,RectangleF area,bool display,Stock paper=null,bool extend=false){
   var saved=g.Save();
   try{
-   g.SetClip(area);g.FillRectangle(Brushes.White,area);
+   if(!extend)g.SetClip(area,CombineMode.Intersect);
+   g.FillRectangle(Brushes.White,area);
    double t=Angle*Math.PI/180,c=Math.Abs(Math.Cos(t)),s=Math.Abs(Math.Sin(t));
    float k=(float)Math.Min(area.Width/(mono.Width*c+mono.Height*s),area.Height/(mono.Width*s+mono.Height*c))*Zoom/100f;
    float dx=area.Width*X,dy=area.Height*Y;
    if(AutoFill){
-    double mx,my;k=CoverScale(mono,area,out mx,out my);
+    double mx,my;k=CoverScale(mono,area,paper,out mx,out my);
     dx=(float)(mx*PanX*Math.Cos(t)-my*PanY*Math.Sin(t));
     dy=(float)(mx*PanX*Math.Sin(t)+my*PanY*Math.Cos(t));
    }
    g.TranslateTransform(area.Left+area.Width*.5f+dx,area.Top+area.Height*.5f+dy);g.RotateTransform(Angle);
-   Reader.Fit(g,mono,new RectangleF(-mono.Width*k/2,-mono.Height*k/2,mono.Width*k,mono.Height*k));
+   var dest=new RectangleF(-mono.Width*k/2,-mono.Height*k/2,mono.Width*k,mono.Height*k);
+   if(AutoFill)PaintEdge(g,mono,dest);else Reader.Fit(g,mono,dest);
    if(display){g.ResetTransform();using(var shade=new SolidBrush(Color.FromArgb(102,40,61,68)))g.FillRectangle(shade,area);}
   }finally{g.Restore(saved);}
  }
  internal Slip Make(Bitmap mono){return Make(mono,new Stock());}
- internal Slip Make(Bitmap mono,Stock paper){
+ internal Slip Make(Bitmap mono,Stock paper){return Raster(mono,paper,false);}
+ internal Slip MakeForPrint(Bitmap mono,Stock paper){return Raster(mono,paper,AutoFill);}
+ Slip Raster(Bitmap mono,Stock paper,bool extend){
   var px=paper.Pixels;
-  using(var b=new Bitmap(px.Width,px.Height))using(var m=new MemoryStream()){
-   using(var g=Graphics.FromImage(b)){g.Clear(Color.White);Draw(g,mono,paper.Inset(new RectangleF(Point.Empty,px)),false);}
-   var gray=Reader.Grey(b);if(!gray.Any(p=>p<128))throw new Exception("標籤沒有可列印的圖案，請調整位置或黑白分界。");
-   b.Save(m,ImageFormat.Png);return new Slip{Png=m.ToArray(),Finished=true,No=1,Page=1,FileName=Name};
+  var page=new RectangleF(Point.Empty,px);
+  var extra=extend?Extra(paper,page):SizeF.Empty;
+  int x=(int)Math.Floor(extra.Width),y=(int)Math.Floor(extra.Height);
+  page.Offset(x,y);
+  using(var b=new Bitmap(px.Width+2*x,px.Height+2*y))using(var m=new MemoryStream()){
+   using(var g=Graphics.FromImage(b)){g.Clear(Color.White);Draw(g,mono,Layout(paper,page),false,paper,extend);}
+   byte[] gray;
+   if(x==0 && y==0)gray=Reader.Grey(b);
+   else using(var inside=b.Clone(Rectangle.Round(page),PixelFormat.Format32bppArgb))gray=Reader.Grey(inside);
+   if(!gray.Any(p=>p<128))throw new Exception("標籤沒有可列印的圖案，請調整位置或黑白分界。");
+   b.Save(m,ImageFormat.Png);return new Slip{Png=m.ToArray(),Finished=true,FullBleed=AutoFill,EdgePixels=new Size(x,y),No=1,Page=1,FileName=Name};
   }
  }
 }
@@ -136,7 +167,7 @@ class LogoCanvas:Control {
  protected override void OnPaint(PaintEventArgs e){
   if(Source==null||Mono==null)return;
   var g=e.Graphics;var a=Area();
-  if(!Trim){g.FillRectangle(Brushes.White,a);Model.Draw(g,Mono,Paper.Inset(a),!White);}
+  if(!Trim){g.FillRectangle(Brushes.White,a);Model.Draw(g,Mono,Model.Layout(Paper,a),!White,Paper);}
   else{
    Reader.Fit(g,Source,a);
    var r=new RectangleF(a.X+Selection.X*a.Width,a.Y+Selection.Y*a.Height,Selection.Width*a.Width,Selection.Height*a.Height);
@@ -156,15 +187,15 @@ class LogoCanvas:Control {
    float x1=Clamp((start.X-a.X)/a.Width,0,1),y1=Clamp((start.Y-a.Y)/a.Height,0,1),x2=Clamp((e.X-a.X)/a.Width,0,1),y2=Clamp((e.Y-a.Y)/a.Height,0,1);
    Selection=RectangleF.FromLTRB(Math.Min(x1,x2),Math.Min(y1,y2),Math.Max(x1,x2),Math.Max(y1,y2));
   }else{
-   a=Paper.Inset(a);
-   if(Model.AutoFill)Model.Pan(Mono,a,sx,sy,e.X-start.X,e.Y-start.Y);else{Model.X=Clamp(sx+(e.X-start.X)/a.Width,-3,3);Model.Y=Clamp(sy+(e.Y-start.Y)/a.Height,-3,3);}
+   a=Model.Layout(Paper,a);
+   if(Model.AutoFill)Model.Pan(Mono,a,sx,sy,e.X-start.X,e.Y-start.Y,Paper);else{Model.X=Clamp(sx+(e.X-start.X)/a.Width,-3,3);Model.Y=Clamp(sy+(e.Y-start.Y)/a.Height,-3,3);}
    if(Changed!=null)Changed();
   }Invalidate();
  }
  protected override void OnMouseUp(MouseEventArgs e){Capture=false;}
 }
 
-sealed class LogoPdfPicker:Form {
+sealed class LogoPdfPicker:WindowFrame {
  readonly string path;
  readonly NumericUpDown page=new NumericUpDown();
  readonly PictureBox preview=new PictureBox();
@@ -182,16 +213,16 @@ sealed class LogoPdfPicker:Form {
   path=filename;
   Text="LOGO 選頁 · "+Path.GetFileName(filename)+"｜JC.WORK";StartPosition=FormStartPosition.CenterParent;
   ShowInTaskbar=false;ShowIcon=true;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);MinimizeBox=MaximizeBox=false;
-  FormBorderStyle=FormBorderStyle.FixedDialog;AutoScaleMode=AutoScaleMode.None;
+  AutoScaleMode=AutoScaleMode.None;
   Font=new Font("Microsoft JhengHei UI",10);BackColor=Color.FromArgb(23,33,38);ForeColor=Color.FromArgb(224,237,236);
-  int h=Math.Max(320,Math.Min(565,Screen.FromPoint(Cursor.Position).WorkingArea.Height-80));
+  int h=Math.Max(320,Math.Min(565,Screen.FromPoint(Cursor.Position).WorkingArea.Height-127));
   ClientSize=new Size(456,h);
   preview.BackColor=Color.FromArgb(10,16,20);preview.SizeMode=PictureBoxSizeMode.Zoom;
   preview.SetBounds(16,59,424,h-168);Controls.Add(preview);
-  Setup(prev,"上一頁",16,12,92);Setup(next,"下一頁",348,12,92);
+  Setup(prev,"上一頁",16,12,92);Setup(next,"下一頁",295,12,92);Toolbar(this,11,12,55,false);
   page.Minimum=page.Maximum=1;page.BackColor=preview.BackColor;page.ForeColor=ForeColor;page.TextAlign=HorizontalAlignment.Center;
   page.SetBounds(128,17,90,28);Controls.Add(page);
-  total.SetBounds(224,11,120,36);total.TextAlign=ContentAlignment.MiddleLeft;Controls.Add(total);
+  total.SetBounds(224,11,70,36);total.TextAlign=ContentAlignment.MiddleLeft;Controls.Add(total);
   state.SetBounds(16,h-103,424,46);state.TextAlign=ContentAlignment.MiddleCenter;Controls.Add(state);
   var cancel=new Button();Setup(cancel,"取消",16,h-51,120);cancel.DialogResult=DialogResult.Cancel;CancelButton=cancel;
   Setup(use,"使用這一頁",146,h-51,294);use.BackColor=Color.FromArgb(77,222,199);use.ForeColor=preview.BackColor;
@@ -201,7 +232,7 @@ sealed class LogoPdfPicker:Form {
   page.ValueChanged+=(s,e)=>{if(updating)return;delay.Stop();use.Enabled=false;prev.Enabled=page.Value>1;next.Enabled=page.Value<page.Maximum;state.Text="載入預覽中…";delay.Start();};
   delay.Tick+=(s,e)=>{delay.Stop();LoadPage(false);};
   use.Click+=(s,e)=>{if(shown==(int)page.Value)LoadPage(true);};
-  Shown+=(s,e)=>LoadPage(false);
+  Tea.Dialog(this);Shown+=(s,e)=>LoadPage(false);
   FormClosing+=(s,e)=>{delay.Stop();};
   page.Enabled=prev.Enabled=next.Enabled=use.Enabled=false;
  }
@@ -236,13 +267,13 @@ sealed class LogoPdfPicker:Form {
  }
 }
 
-class LogoForm:Form {
+class LogoForm:WindowFrame {
  readonly Color fg=Color.FromArgb(224,237,236),mint=Color.FromArgb(77,222,199),card=Color.FromArgb(23,33,38),bg=Color.FromArgb(10,16,20),muted=Color.FromArgb(161,185,190);
  internal Stock Paper {get{return canvas.Paper;}}
  internal Artwork model;internal LogoCanvas canvas=new LogoCanvas();
  internal ComboBox device=new ComboBox(),speed=new ComboBox(),density=new ComboBox();
  internal NumericUpDown zoom,angle,threshold,copies;
- internal CheckBox fill; Button minus,plus;Label filled; CheckBox negative,white;Label note,filename,hint;
+ internal CheckBox fill; Button minus,plus;Label filled,scaleTitle;NumericUpDown bleed; CheckBox negative,white;Label note,filename,hint;
  Button trim,fit,reset,apply,cancel,print,export;
  bool loading,dirty;
  string file;
@@ -267,15 +298,15 @@ class LogoForm:Form {
   b.BackColor=bg;b.ForeColor=fg;b.FlatStyle=FlatStyle.Flat;b.DropDownStyle=ComboBoxStyle.DropDownList;b.DrawMode=DrawMode.OwnerDrawFixed;b.ItemHeight=23;
   b.DrawItem+=(o,e)=>{
    var hi=(e.State&DrawItemState.Selected)!=0&&(e.State&DrawItemState.ComboBoxEdit)==0;
-   using(var br=new SolidBrush(hi?Color.FromArgb(22,78,76):bg))e.Graphics.FillRectangle(br,e.Bounds);
-   TextRenderer.DrawText(e.Graphics,e.Index>=0?b.Items[e.Index].ToString():"請選印表機",Font,e.Bounds,fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+   using(var br=new SolidBrush(Tea.Light?(hi?Tea.Box:Tea.Card):(hi?Color.FromArgb(22,78,76):bg)))e.Graphics.FillRectangle(br,e.Bounds);
+   TextRenderer.DrawText(e.Graphics,e.Index>=0?b.Items[e.Index].ToString():"請選印表機",Font,e.Bounds,Tea.Light?Tea.Ink:fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
   };Put(p,b,x,y,w,30);
  }
  public LogoForm(string initial,string settingsFile){
   loading=true;file=settingsFile;
   Text="LOGO 列印｜JC.WORK";Font=new Font("Microsoft JhengHei UI",10);ForeColor=fg;BackColor=bg;
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.CenterParent;
-  ClientSize=new Size(890,690);MinimumSize=new Size(735,520);AllowDrop=true;
+  ClientSize=new Size(890,734);MinimumSize=new Size(735,520);AllowDrop=true;
   var side=Put(this,new Panel{BackColor=card,AutoScroll=true},0,0,348,690);
   side.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom;
   var main=Put(this,new Panel{BackColor=bg},348,0,542,690);
@@ -290,17 +321,20 @@ class LogoForm:Form {
    }
   });
   paperButton.AccessibleName="列印尺寸";
-  Btn(side,"載入圖片 / PDF",20,58,156,40,Pick,true);
-  Btn(side,"示範圖案",184,58,128,40,()=>Import(null));
-  filename=Txt(side,"",20,100,293,28);filename.ForeColor=muted;
-  trim=Btn(side,"框選裁切",20,138,100,37,BeginCrop);
-  fit=Btn(side,"置中適合",128,138,94,37,()=>{model.AutoFill=false;model.Fit();Sync();Mark();});
-  reset=Btn(side,"重設",230,138,82,37,()=>{model.Reset();Sync();Mark();});
+  var paperTip=Txt(side,"滿版仍有白邊，可將紙張尺寸加大 3～5 mm",20,51,304,25);
+  paperTip.Name="logoPaperTip";paperTip.ForeColor=mint;
+  Btn(side,"載入圖片 / PDF",20,78,156,38,Pick,true);
+  Btn(side,"示範圖案",184,78,128,38,()=>Import(null));
+  filename=Txt(side,"",20,117,293,25);filename.ForeColor=muted;
+  trim=Btn(side,"框選裁切",20,146,100,35,BeginCrop);
+  fit=Btn(side,"置中適合",128,146,94,35,()=>{model.AutoFill=false;model.Fit();Sync();Mark();});
+  reset=Btn(side,"重設",230,146,82,35,()=>{model.Reset();Sync();Mark();});
   Txt(side,"旋轉角度",20,191,92,32);angle=Field(side,100,194,89,-180,180,1);
   Btn(side,"−90°",195,188,56,36,()=>Turn(-90));Btn(side,"+90°",255,188,57,36,()=>Turn(90));
-  Txt(side,"縮放  %",20,233,95,32);zoom=Field(side,100,236,89,5,800,5);
+  scaleTitle=Txt(side,"縮放  %",20,233,95,32);zoom=Field(side,100,236,89,5,800,5);
   minus=Btn(side,"－",195,229,56,36,()=>ScaleBy(-5));plus=Btn(side,"＋",255,229,57,36,()=>ScaleBy(5));
-  filled=Txt(side,"等比例鋪滿，超出紙邊會裁切",99,229,220,36);filled.ForeColor=mint;filled.Font=new Font(Font.FontFamily,9);
+  bleed=Field(side,100,236,89,0,3,1);bleed.DecimalPlaces=1;bleed.Increment=.1m;bleed.AccessibleName="每邊出血量（毫米）";
+  filled=Txt(side,"mm ／ 每邊",199,229,116,36);filled.ForeColor=mint;filled.Font=new Font(Font.FontFamily,9);
   Txt(side,"黑白分界",20,276,96,32);threshold=Field(side,100,279,89,1,254,5);
   negative=Put(side,new CheckBox{Text="反相"},225,273,88,35);
   negative.CheckedChanged+=(o,e)=>Edit(true);
@@ -320,17 +354,18 @@ class LogoForm:Form {
   print=Btn(side,"列印 LOGO",139,585,173,47,PrintLogo,true);
   print.Paint+=(o,e)=>{
    if(!print.Enabled){
-    e.Graphics.Clear(Color.FromArgb(32,45,51));
-    TextRenderer.DrawText(e.Graphics,print.Text,print.Font,print.ClientRectangle,muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+    e.Graphics.Clear(Tea.Light?Tea.Card:Color.FromArgb(32,45,51));
+    TextRenderer.DrawText(e.Graphics,print.Text,print.Font,print.ClientRectangle,Tea.Muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
    }
   };
   Btn(side,"回到清單",20,641,110,36,Close);
-  Identity.Footer(side,134,641,178,36,false);
-  hint=Txt(main,"拖曳移動，滾輪縮放",14,9,286,41);hint.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-  fill=Put(main,new CheckBox{Text="自動鋪滿"},307,12,117,35);fill.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+  Tea.Add(this,0,690,890,44);
+  hint=Txt(main,"拖曳移動，滾輪縮放",14,9,251,41);hint.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+  fill=Put(main,new CheckBox{Text="自動鋪滿"},266,12,106,35);fill.Anchor=AnchorStyles.Right|AnchorStyles.Top;
   fill.CheckedChanged+=(o,e)=>{if(loading)return;model.AutoFill=fill.Checked;model.PanX=model.PanY=0;FillState();canvas.Invalidate();Mark();};
 
-  white=Put(main,new CheckBox{Text="白底預覽"},430,12,107,35);white.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+  white=Put(main,new CheckBox{Text="白底預覽"},374,12,107,35);white.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+  Toolbar(main,8,11,52,true);
   white.CheckedChanged+=(o,e)=>{canvas.White=white.Checked;canvas.Invalidate();};
   Put(main,canvas,0,53,542,574);canvas.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
   canvas.Changed=Mark;canvas.MouseWheel+=(o,e)=>{if(!canvas.Trim)ScaleBy(e.Delta>0?5:-5);};
@@ -365,26 +400,27 @@ class LogoForm:Form {
   density.SelectedIndex=density.Enabled?model.Density+1:0;
   speed.SelectedIndex=speed.Enabled?model.Speed:0;
   print.Enabled=!canvas.Trim&&device.SelectedIndex>=0;
-  print.BackColor=print.Enabled?mint:Color.FromArgb(32,45,51);
+  print.BackColor=Visible?Tea.Strong:mint;print.ForeColor=Visible?Tea.OnStrong:bg;
   loading=was;
  }
  void Turn(int delta){int v=(int)angle.Value+delta;angle.Value=v>180?v-360:v< -180?v+360:v;}
  void FillState(){
   zoom.Visible=minus.Visible=plus.Visible=!model.AutoFill;
-  filled.Visible=model.AutoFill;
-  hint.Text=model.AutoFill?"拖曳調整保留範圍":"拖曳移動，滾輪縮放";
+  scaleTitle.Text=model.AutoFill?"出血量":"縮放  %";
+  filled.Visible=bleed.Visible=model.AutoFill;
+  hint.Text=model.AutoFill?"拖曳取景，超出紙邊會裁切":"拖曳移動，滾輪縮放";
  }
 
  void ScaleBy(int delta){if(model.AutoFill)return;zoom.Value=Math.Max(zoom.Minimum,Math.Min(zoom.Maximum,zoom.Value+delta));}
  void Edit(bool changeColor){
   if(loading)return;
-  model.Zoom=(int)zoom.Value;model.Angle=(int)angle.Value;model.Cut=(int)threshold.Value;model.Negative=negative.Checked;
+  model.Bleed=bleed.Value;model.Zoom=(int)zoom.Value;model.Angle=(int)angle.Value;model.Cut=(int)threshold.Value;model.Negative=negative.Checked;
   print.Text="列印 LOGO   × "+copies.Value;
   if(changeColor)canvas.UpdateImage();else canvas.Invalidate();
   Mark();
  }
  void Sync(){
-  bool was=loading;loading=true;filename.Text=model.Name;angle.Value=model.Angle;zoom.Value=model.Zoom;threshold.Value=model.Cut;negative.Checked=model.Negative;fill.Checked=model.AutoFill;FillState();
+  bool was=loading;loading=true;filename.Text=model.Name;angle.Value=model.Angle;zoom.Value=model.Zoom;bleed.Value=model.Edge;threshold.Value=model.Cut;negative.Checked=model.Negative;fill.Checked=model.AutoFill;FillState();
   canvas.UpdateImage();loading=was;
  }
  void Mark(){if(!loading){dirty=true;timer.Stop();timer.Start();if(!canvas.Trim)note.Text="儲存版面中…";}}
@@ -400,7 +436,7 @@ class LogoForm:Form {
  }
  internal void Import(string path){
   try{
-   var art=new Artwork{Device=device.Text,Speed=model.Speed,Density=model.Density,AutoFill=model.AutoFill};
+   var art=new Artwork{Device=device.Text,Speed=model.Speed,Density=model.Density,AutoFill=model.AutoFill,Bleed=model.Edge};
    if(path!=null){
     art.Name=Path.GetFileName(path);
     if(String.Equals(Path.GetExtension(path),".pdf",StringComparison.OrdinalIgnoreCase)){
@@ -442,9 +478,9 @@ class LogoForm:Form {
   bool started=false;
   try{
    Persist();print.Enabled=false;UseWaitCursor=true;
-   var slip=model.Make(canvas.Mono,Paper);
+   var slip=model.MakeForPrint(canvas.Mono,Paper);
    using(var doc=Output.Prepare(printer,Enumerable.Repeat(slip,count).ToList(),Paper)){
-    if(!Identity.Confirm(this,printer,count,Paper))return;
+    if(!Identity.Confirm(this,printer,count,Paper,model.AutoFill?"LOGO 滿版　每邊出血 "+model.Edge.ToString("0.0")+" mm":null))return;
     doc.DocumentName="jc.work LOGO "+Paper.Title+" • "+count+" 張";
     doc.PrintController=new StandardPrintController();
     LogoSpeed.Run(doc,speed.SelectedIndex,density.SelectedIndex-1,()=>{Output.VerifyDriver(doc,Paper);started=true;doc.Print();});
