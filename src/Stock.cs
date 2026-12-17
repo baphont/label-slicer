@@ -133,7 +133,7 @@ sealed class StockEditor:Form {
     public StockEditor(Stock initial,Slip slip,Artwork model,Bitmap mono){
         art=model;fixedDirection=slip!=null && slip.FixedDirection;
         image=art!=null?mono:slip==null?null:slip.Image();
-        Text="列印尺寸  ·  jc.work";Font=new Font("Microsoft JhengHei UI",10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="列印尺寸｜JC.WORK";Font=new Font("Microsoft JhengHei UI",10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(690,460);
         TextAt("列印尺寸",22,13,156,36).Font=new Font(Font.FontFamily,15,FontStyle.Bold);

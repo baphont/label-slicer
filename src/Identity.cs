@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("Label Slicer")]
 [assembly: AssemblyCompany("jc.work")]
 [assembly: AssemblyCopyright("Copyright 2026 jc.work")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";
@@ -44,18 +44,11 @@ internal static class Identity {
         parent.Controls.Add(link);
     }
 
-    // A paper tag with a fold and two small registration lines.
+    // Match the executable icon even when the executable is moved.
     public static void Paint(Graphics g,float x,float y,float side) {
-        var old=g.Save();g.TranslateTransform(x,y);g.ScaleTransform(side/40,side/40);
-        g.SmoothingMode=SmoothingMode.AntiAlias;
-        using(var fill=new SolidBrush(Color.FromArgb(77,222,199)))
-        using(var ink=new Pen(Color.FromArgb(14,30,34),3)) {
-            g.FillPolygon(fill,new[]{new Point(3,2),new Point(25,2),new Point(37,14),
-                                     new Point(37,38),new Point(3,38)});
-            g.DrawLines(ink,new[]{new Point(24,2),new Point(24,15),new Point(37,15)});
-            g.DrawLine(ink,10,23,30,23);g.DrawLine(ink,10,30,23,30);
+        using(var icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)){
+            if(icon!=null) g.DrawIcon(icon,Rectangle.Round(new RectangleF(x,y,side,side)));
         }
-        g.Restore(old);
     }
     public static Bitmap Sample() {
         var b=new Bitmap(800,800);

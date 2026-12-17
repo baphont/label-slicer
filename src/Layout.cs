@@ -87,7 +87,7 @@ internal sealed class LayoutEditor : Form {
         return Add(new Button{Text=name,FlatStyle=FlatStyle.Flat,BackColor=mint,ForeColor=ink,Cursor=Cursors.Hand},x,447,w,40);
     }
     internal LayoutEditor(Layout current,string path) {
-        Text="裁切範本   ·   jc.work";ClientSize=new Size(740,510);
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="裁切範本｜JC.WORK";ClientSize=new Size(740,510);
         FormBorderStyle=FormBorderStyle.FixedDialog;
         StartPosition=FormStartPosition.CenterParent;MinimizeBox=MaximizeBox=false;
         BackColor=ink;ForeColor=Color.White;Font=new Font("Microsoft JhengHei UI",10);

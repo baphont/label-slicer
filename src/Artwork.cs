@@ -180,8 +180,8 @@ sealed class LogoPdfPicker:Form {
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);int enabled=1;DwmSetWindowAttribute(Handle,20,ref enabled,4);}
  public LogoPdfPicker(string filename){
   path=filename;
-  Text="LOGO 選頁   |   "+Path.GetFileName(filename);StartPosition=FormStartPosition.CenterParent;
-  ShowInTaskbar=false;ShowIcon=false;MinimizeBox=MaximizeBox=false;
+  Text="LOGO 選頁 · "+Path.GetFileName(filename)+"｜JC.WORK";StartPosition=FormStartPosition.CenterParent;
+  ShowInTaskbar=false;ShowIcon=true;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);MinimizeBox=MaximizeBox=false;
   FormBorderStyle=FormBorderStyle.FixedDialog;AutoScaleMode=AutoScaleMode.None;
   Font=new Font("Microsoft JhengHei UI",10);BackColor=Color.FromArgb(23,33,38);ForeColor=Color.FromArgb(224,237,236);
   int h=Math.Max(320,Math.Min(565,Screen.FromPoint(Cursor.Position).WorkingArea.Height-80));
@@ -273,7 +273,7 @@ class LogoForm:Form {
  }
  public LogoForm(string initial,string settingsFile){
   loading=true;file=settingsFile;
-  Text="jc.work  |  LOGO 列印";Font=new Font("Microsoft JhengHei UI",10);ForeColor=fg;BackColor=bg;
+  Text="LOGO 列印｜JC.WORK";Font=new Font("Microsoft JhengHei UI",10);ForeColor=fg;BackColor=bg;
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.CenterParent;
   ClientSize=new Size(890,690);MinimumSize=new Size(735,520);AllowDrop=true;
   var side=Put(this,new Panel{BackColor=card,AutoScroll=true},0,0,348,690);

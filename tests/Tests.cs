@@ -180,6 +180,7 @@ class Tests {
             var xml=Identity.Settings("artwork.xml");art.Save(xml);
             Check(Artwork.Load(xml).AutoFill && Artwork.Load(xml).Angle==31,"artwork persists separately");
             using(var window=new LabelsForm(new string[0])){
+                Check(window.Text=="Label Slicer｜JC.WORK" && window.Icon!=null,"window branding");
                 var link=window.Controls.OfType<LinkLabel>().Single();
                 Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text.StartsWith("jc.work"),"footer URL and credit");
                 var labels=Get<List<Slip>>(window,"labels");labels.AddRange(slips);
@@ -225,6 +226,7 @@ class Tests {
             using(var logo=new LogoForm("",xml)){
                 Check(logo.model.AutoFill && logo.Controls.OfType<Panel>().SelectMany(p=>p.Controls.OfType<LinkLabel>()).Any(),"LOGO view and footer");
                 Check(logo.Paper.Title==custom.Title && Math.Abs(logo.canvas.Area().Width/logo.canvas.Area().Height-1.5)<.01,"shared LOGO stock and canvas ratio");
+                Check(logo.Text=="LOGO 列印｜JC.WORK" && logo.Icon!=null,"artwork branding");
                 Capture(logo,Path.Combine(dir,"art.png"));
             }
             Console.WriteLine("PASS "+passed+" checks, no jobs sent. "+dir);return 0;

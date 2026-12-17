@@ -339,7 +339,7 @@ class LabelsForm:Form {
  }
  public LabelsForm(string[] args){
   var top=AnchorStyles.Top|AnchorStyles.Left;var bottom=AnchorStyles.Bottom|AnchorStyles.Left;var lr=AnchorStyles.Left|AnchorStyles.Right;
-  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer   ·   jc.work";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
+  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer｜JC.WORK";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
   var work=Screen.FromPoint(Cursor.Position).WorkingArea;
   ClientSize=new Size(902,730);MinimumSize=new Size(760,575);AllowDrop=true;
   var head=new Panel{BackColor=Color.FromArgb(14,30,34)}; Put(this,head,0,0,902,66,top|lr);

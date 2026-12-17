@@ -1,8 +1,12 @@
-# Label Slicer　標籤裁切
+<img src="assets/jc-work.svg" alt="JC.WORK" width="175">
 
-**[下載 Windows x64 執行檔](https://github.com/baphont/label-slicer/releases/download/v1.1.0/LabelSlicer.exe)**　·　[版本與 SHA-256](https://github.com/baphont/label-slicer/releases/tag/v1.1.0)　·　[jc.work](https://link.jc-factory.net/)
+# Label Slicer｜JC.WORK
 
-把多張服務單排在一起的 PDF 拆成 自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
+Windows 標籤裁切工具
+
+**[下載 Windows x64 執行檔](https://github.com/baphont/label-slicer/releases/download/v1.1.1/LabelSlicer.exe)**　·　[版本與 SHA-256](https://github.com/baphont/label-slicer/releases/tag/v1.1.1)　·　[jc.work](https://link.jc-factory.net/)
+
+把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
 
 Split shipping sheets into custom-size thermal labels on Windows. Review each crop, select the labels you need and export a PDF or print locally. The UI is in Traditional Chinese.
 
