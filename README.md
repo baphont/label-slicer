@@ -8,7 +8,7 @@ Windows 標籤裁切工具
 
 啟動時會依系統的顯示語言選用繁體中文（台灣）、美式英文或日文，其他語言使用英文。
 
-**[下載 Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[jc.work](https://link.jc-factory.net/)
+**[下載 Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WORK](https://link.jc-factory.net/)
 
 把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，免安裝。
 
@@ -85,4 +85,4 @@ Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 
 程式碼及文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN 及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
 
-[jc.work](https://link.jc-factory.net/)
+[JC.WORK](https://link.jc-factory.net/)

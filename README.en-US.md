@@ -8,7 +8,7 @@ Split PDF shipping sheets into individual labels on Windows.
 
 The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
 
-**[Download Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [jc.work](https://link.jc-factory.net/)
+**[Download Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
 
 Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **100 × 150 mm**. The app runs on Windows 10 and 11 x64 without installation.
 
@@ -93,4 +93,4 @@ The executable is unsigned. Check the download against the published SHA-256. A 
 
 Code and documentation use the [MIT license](LICENSE). The [app icon](assets/NOTICE.md) retains its brand rights. You can remove `assets/app.png` before building. This is an independent project. 交貨便, 7-ELEVEN, and printer names identify compatible formats and devices.
 
-[jc.work](https://link.jc-factory.net/)
+[JC.WORK](https://link.jc-factory.net/)

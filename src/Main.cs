@@ -220,7 +220,7 @@ class Output {
   if(pages.Count==0)throw new InvalidOperationException(Ui.CheckFirst);
   var job=new PrintDocument();
   try{
-  job.DocumentName="jc.work "+stock.Title+" • "+Ui.Sheets(pages.Count);
+  job.DocumentName="JC.WORK "+stock.Title+" • "+Ui.Sheets(pages.Count);
   job.PrinterSettings.PrinterName=name;
   if(!job.PrinterSettings.IsValid)throw new Exception(Ui.SelectInstalled);
   job.PrinterSettings.Copies=1; job.OriginAtMargins=false;

@@ -481,7 +481,7 @@ class LogoForm:WindowFrame {
    var slip=model.MakeForPrint(canvas.Mono,Paper);
    using(var doc=Output.Prepare(printer,Enumerable.Repeat(slip,count).ToList(),Paper)){
     if(!Identity.Confirm(this,printer,count,Paper,model.AutoFill?Ui.FullLogo+model.Edge.ToString("0.0")+" mm":null))return;
-    doc.DocumentName="jc.work LOGO "+Paper.Title+" • "+Ui.Sheets(count);
+    doc.DocumentName="JC.WORK LOGO "+Paper.Title+" • "+Ui.Sheets(count);
     doc.PrintController=new StandardPrintController();
     LogoSpeed.Run(doc,speed.SelectedIndex,density.SelectedIndex-1,()=>{Output.VerifyDriver(doc,Paper);started=true;doc.Print();});
    }

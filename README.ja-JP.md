@@ -8,7 +8,7 @@ PDF の発送伝票を 1 枚ずつ切り出す Windows 用ツール
 
 起動時にシステムの表示言語に合わせて、日本語、繁体字中国語（台湾）、英語（米国）のいずれかで表示します。その他の言語では英語で表示します。
 
-**[Label Slicer v1.3.0 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [jc.work](https://link.jc-factory.net/)
+**[Label Slicer v1.3.0 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
 
 複数の PDF を開き、切り抜き範囲を確認して、必要な伝票だけを印刷または PDF に保存できます。初期設定は **100 × 150 mm** です。Windows 10 / 11 の 64 ビット版で動作し、インストールは不要です。
 
@@ -93,4 +93,4 @@ Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 
 コードと文書は [MIT ライセンス](LICENSE) で提供します。[アプリアイコン](assets/NOTICE.md) のブランドに関する権利は留保されます。`assets/app.png` を外してビルドすることもできます。交貨便、7-ELEVEN、プリンターの名称は互換性のある形式と機器を識別するために使用しています。本ツールは独立したプロジェクトです。
 
-[jc.work](https://link.jc-factory.net/)
+[JC.WORK](https://link.jc-factory.net/)

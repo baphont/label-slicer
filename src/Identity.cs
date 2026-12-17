@@ -8,8 +8,8 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Label Slicer")]
 [assembly: AssemblyProduct("Label Slicer")]
-[assembly: AssemblyCompany("jc.work")]
-[assembly: AssemblyCopyright("Copyright 2026 jc.work")]
+[assembly: AssemblyCompany("JC.WORK")]
+[assembly: AssemblyCopyright("Copyright 2026 JC.WORK")]
 [assembly: AssemblyVersion("1.3.0.0")]
 [assembly: AssemblyFileVersion("1.3.0.0")]
 internal static class Identity {
