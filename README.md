@@ -1,14 +1,16 @@
+**繁體中文（台灣）** · [English (US)](README.en-US.md) · [日本語](README.ja-JP.md)
+
 <img src="assets/jc-work.svg" alt="JC.WORK" width="175">
 
 # Label Slicer｜JC.WORK
 
 Windows 標籤裁切工具
 
-**[下載 Label Slicer v1.2.3 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[jc.work](https://link.jc-factory.net/)
+啟動時會依系統的顯示語言選用繁體中文（台灣）、美式英文或日文，其他語言使用英文。
 
-把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，繁體中文介面，免安裝。
+**[下載 Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[jc.work](https://link.jc-factory.net/)
 
-Split shipping sheets into custom-size thermal labels on Windows. Review each crop, select the labels you need and export a PDF or print locally. The UI is in Traditional Chinese.
+把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **100 × 150 mm**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，免安裝。
 
 ## 無標題列介面
 
@@ -52,7 +54,6 @@ Split shipping sheets into custom-size thermal labels on Windows. Review each cr
 
 **LOGO 列印** 可獨立開啟自己的圖片或選取 PDF 其中一頁。支援框選、平移、縮放、旋轉、反相、黑白分界、鋪滿和另存 PDF。鋪滿時會裁掉超出的部分，條碼類素材請保留完整靜區。程式內附的示範圖是通用紙箱。
 
-
 | 深色 · 原配色 | 淺色 · 焙茶 |
 | --- | --- |
 | ![LOGO dark](docs/logo-dark.png) | ![LOGO light](docs/logo-light.png) |
@@ -78,7 +79,7 @@ Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 
 `--export` 固定使用自動偵測，不讀取圖形介面的設定。省略寬高時輸出 100 × 150 mm，最後兩個數字依序代表寬與高（mm），小數點使用半形句點。成功回傳 0，轉檔失敗回傳 1，參數不完整回傳 2。合成測試會在 `out` 產生測試 PDF 和預覽，若已安裝 D520 驅動會讀取紙張設定。測試不會送出列印工作。實際紙張邊界、掃碼和速度仍需用自己的設備試印。
 
-The release executable is unsigned. Verify the downloaded file against the checksum for that release. A local rebuild may have a different hash.
+執行檔未簽署數位簽章。下載後請核對該版本的 SHA-256，自行建置的檔案雜湊值可能不同。
 
 ## 授權
 

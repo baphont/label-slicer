@@ -12,15 +12,15 @@ public sealed class Layout {
     public bool Auto = true, Turn;
     public int Columns = 2, Rows = 2;
     public decimal Left, Right, Top, Bottom, GapX, GapY;
-    public string Title { get { return Auto ? "裁切範本  ·  自動" : "格線  "+Columns+" × "+Rows; } }
+    public string Title { get { return Auto ? Ui.AutoTemplate : Ui.Grid+Columns+" × "+Rows; } }
     public void Validate() {
         if (Columns<1 || Columns>6 || Rows<1 || Rows>6)
-            throw new InvalidDataException("每邊可設 1 到 6 格。");
+            throw new InvalidDataException(Ui.GridSizeError);
         foreach (decimal v in new[]{Left,Right,Top,Bottom,GapX,GapY})
-            if(v<0 || v>45) throw new InvalidDataException("邊距與間距須在 0 至 45% 之間。");
+            if(v<0 || v>45) throw new InvalidDataException(Ui.GridRangeError);
         if(Left+Right+GapX*(Columns-1)>100-Columns*2 ||
            Top+Bottom+GapY*(Rows-1)>100-Rows*2)
-            throw new InvalidDataException("剩餘空間不足，請縮小邊距或間距。");
+            throw new InvalidDataException(Ui.GridSpaceError);
     }
     int Edge(decimal percent,int pixels) {
         return (int)Math.Round(pixels*percent/100m,MidpointRounding.AwayFromZero);
@@ -33,7 +33,7 @@ public sealed class Layout {
             decimal x=Left+col*(w+GapX), y=Top+row*(h+GapY);
             var box=Rectangle.FromLTRB(Edge(x,size.Width),Edge(y,size.Height),
                                         Edge(x+w,size.Width),Edge(y+h,size.Height));
-            if(box.Width<1 || box.Height<1)throw new InvalidDataException("原稿尺寸不足。");
+            if(box.Width<1 || box.Height<1)throw new InvalidDataException(Ui.SourceSizeError);
             yield return box;
         }
     }
@@ -87,15 +87,15 @@ internal sealed class LayoutEditor : WindowFrame {
         return Add(new Button{Text=name,FlatStyle=FlatStyle.Flat,BackColor=mint,ForeColor=ink,Cursor=Cursors.Hand},x,447,w,40);
     }
     internal LayoutEditor(Layout current,string path) {
-        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="裁切範本｜JC.WORK";ClientSize=new Size(740,510);
-        Toolbar(this,8,14,50,false);Txt("預覽",340,10,164,34);
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text=Ui.TemplateTitle;ClientSize=new Size(740,510);
+        Toolbar(this,8,14,50,false);Txt(Ui.Preview,340,10,164,34);
         StartPosition=FormStartPosition.CenterParent;MinimizeBox=MaximizeBox=false;
-        BackColor=ink;ForeColor=Color.White;Font=new Font("Microsoft JhengHei UI",10);
+        BackColor=ink;ForeColor=Color.White;Font=new Font(Ui.FontName,10);
         AutoScaleMode=AutoScaleMode.None;
-        Txt("裁切範本",22,14,250,33).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
+        Txt(Ui.Template,22,14,250,33).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
         Add(mode,22,57,295,32);mode.DropDownStyle=ComboBoxStyle.DropDownList;
-        mode.Items.AddRange(new object[]{"交貨便  ·  自動偵測虛線","整頁  ·  一頁一張","格線  ·  自訂欄列"});
-        string[] captions={"欄數","列數","左邊距 %","右邊距 %","上邊距 %","下邊距 %","欄間距 %","列間距 %"};
+        mode.Items.AddRange(new object[]{Ui.AutoMode,Ui.WholeMode,Ui.GridMode});
+        string[] captions={Ui.Columns,Ui.Rows,Ui.Left,Ui.Right,Ui.Top,Ui.Bottom,Ui.ColumnGap,Ui.RowGap};
         decimal[] values={current.Columns,current.Rows,current.Left,current.Right,current.Top,current.Bottom,current.GapX,current.GapY};
         for(int i=0;i<numbers.Length;i++){
             int x=22+154*(i%2),y=99+62*(i/2);
@@ -104,12 +104,12 @@ internal sealed class LayoutEditor : WindowFrame {
                 DecimalPlaces=i<2?0:1,Increment=i<2?1m:.5m,Value=values[i],AccessibleName=captions[i]},x,y+24,140,28);
             numbers[i]=n;n.ValueChanged+=(s,e)=>RefreshGrid();
         }
-        Add(rotate,22,347,300,27);rotate.Text="橫向格子順時針轉正";rotate.Checked=current.Turn;
+        Add(rotate,22,347,300,27);rotate.Text=Ui.RotateCells;rotate.Checked=current.Turn;
         Add(hint,22,380,302,53);
-        var reset=ActionButton("重設",22,80);reset.BackColor=ink;reset.ForeColor=mint;
+        var reset=ActionButton(Ui.Reset,22,80);reset.BackColor=ink;reset.ForeColor=mint;
         reset.Click+=(s,e)=>{initial=true;for(int i=0;i<8;i++)numbers[i].Value=i<2?2:0;
             rotate.Checked=false;mode.SelectedIndex=0;initial=false;RefreshGrid();};
-        Add(apply,112,447,205,40);apply.Text="儲存並重新套用";apply.BackColor=mint;apply.ForeColor=ink;
+        Add(apply,112,447,205,40);apply.Text=Ui.Reapply;apply.BackColor=mint;apply.ForeColor=ink;
         apply.FlatStyle=FlatStyle.Flat;apply.Cursor=Cursors.Hand;
         apply.Click+=(s,e)=>{
             try{Result=Read();Result.Save(Identity.Settings("layout.xml"));DialogResult=DialogResult.OK;}
@@ -117,7 +117,7 @@ internal sealed class LayoutEditor : WindowFrame {
         };
         Add(sheet,340,52,378,398);sheet.BackColor=Color.FromArgb(9,18,23);
         sheet.Paint+=Draw;
-        var caption=Txt(path==null?"版面示意  ·  將套用至所有頁面":"載入第一頁…",340,451,375,40);
+        var caption=Txt(path==null?Ui.GridHint:Ui.FirstPage,340,451,375,40);
         caption.TextAlign=ContentAlignment.MiddleCenter;
         mode.SelectedIndex=current.Auto?0:(current.Columns==1&&current.Rows==1?1:2);
         mode.SelectedIndexChanged+=(s,e)=>RefreshGrid();
@@ -126,8 +126,8 @@ internal sealed class LayoutEditor : WindowFrame {
             try{
                 Bitmap loaded=await Task.Run(()=>{int count;return Reader.LogoPage(path,1,false,out count);});
                 if(IsDisposed||Disposing){loaded.Dispose();return;}
-                page=loaded;sheet.Invalidate();caption.Text="原稿第 1 頁  ·  套用後請逐張檢查";
-            }catch{if(!IsDisposed)caption.Text="無法讀取原稿，顯示版面示意";}
+                page=loaded;sheet.Invalidate();caption.Text=Ui.GridReview;
+            }catch{if(!IsDisposed)caption.Text=Ui.GridUnavailable;}
         };
     }
     protected override void Dispose(bool disposing){
@@ -148,8 +148,8 @@ internal sealed class LayoutEditor : WindowFrame {
         rotate.Enabled=mode.SelectedIndex>0;
         try{
             var a=Read();hint.ForeColor=Tea.Accent;apply.Enabled=true;
-            hint.Text=a.Auto?"依外框、條碼特徵及虛線自動裁切。":
-                "每頁 "+(a.Rows*a.Columns)+" 張，先左後右。\n套用後會重設所有勾選，請取消空格。";
+            hint.Text=a.Auto?Ui.AutoCropHint:
+                Ui.PerPage+(a.Rows*a.Columns)+Ui.Order;
         }catch(Exception ex){hint.ForeColor=Color.Salmon;hint.Text=ex.Message;apply.Enabled=false;}
         sheet.Invalidate();
     }

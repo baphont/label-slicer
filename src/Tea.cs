@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -119,13 +119,13 @@ internal static class Tea {
     bar.SetBounds(x,y,width,height);bar.Anchor=AnchorStyles.Bottom|AnchorStyles.Right;
     if(x==0)bar.Anchor|=AnchorStyles.Left;
     var s=new Skin{form=form,bar=bar};
-    s.night=new Option{Name="teaDark",Text="深色",Cursor=Cursors.Hand,AutoSize=false};
-    s.day=new Option{Name="teaLight",Text="淺色",Cursor=Cursors.Hand,AutoSize=false};
+    s.night=new Option{Name="teaDark",Text=Ui.Dark,Cursor=Cursors.Hand,AutoSize=false};
+    s.day=new Option{Name="teaLight",Text=Ui.Light,Cursor=Cursors.Hand,AutoSize=false};
     s.night.SetBounds(10,0,68,height);s.day.SetBounds(82,0,68,height);
     s.mark=new Button{Name="teaLink",Text="",AccessibleName="JC.WORK",Tag=Identity.Link,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand};
     s.mark.FlatAppearance.BorderSize=0;
     s.mark.SetBounds(width-156,2,146,height-4);s.mark.Anchor=AnchorStyles.Right|AnchorStyles.Top;
-    s.mark.Click+=(o,e)=>{try{Process.Start(new ProcessStartInfo(Identity.Link){UseShellExecute=true});}catch(Exception){MessageBox.Show(form,"無法開啟連結","JC.WORK");}};
+    s.mark.Click+=(o,e)=>{try{Process.Start(new ProcessStartInfo(Identity.Link){UseShellExecute=true});}catch(Exception){MessageBox.Show(form,Ui.LinkError,"JC.WORK");}};
     bar.Controls.AddRange(new Control[]{s.day,s.night,s.mark});form.Controls.Add(bar);bar.BringToFront();
     s.day.CheckedChanged+=(o,e)=>{if(s.day.Checked)s.Change(true);};
     s.night.CheckedChanged+=(o,e)=>{if(s.night.Checked)s.Change(false);};

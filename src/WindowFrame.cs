@@ -21,8 +21,8 @@ internal class WindowFrame : Form, IMessageFilter {
     internal WindowFrame(){
         FormBorderStyle=FormBorderStyle.None;
         CloseButton.Name="windowClose";
-        CloseButton.AccessibleName="關閉視窗";
-        CloseButton.AccessibleDescription="關閉目前視窗 (Alt+F4)";
+        CloseButton.AccessibleName=Ui.Close;
+        CloseButton.AccessibleDescription=Ui.CloseHint;
         CloseButton.Anchor=AnchorStyles.Right|AnchorStyles.Top;
         CloseButton.Click+=(s,e)=>Close();
     }
@@ -91,9 +91,9 @@ internal class WindowFrame : Form, IMessageFilter {
     }
     void WindowMenu(Point p){
         var menu=new ContextMenuStrip();
-        if(MinimizeBox)menu.Items.Add("最小化",null,(o,e)=>WindowState=FormWindowState.Minimized);
-        if(sizable)menu.Items.Add(WindowState==FormWindowState.Maximized?"還原":"最大化",null,(o,e)=>ToggleSize());
-        menu.Items.Add("關閉    Alt+F4",null,(o,e)=>Close());
+        if(MinimizeBox)menu.Items.Add(Ui.Minimize,null,(o,e)=>WindowState=FormWindowState.Minimized);
+        if(sizable)menu.Items.Add(WindowState==FormWindowState.Maximized?Ui.Restore:Ui.Maximize,null,(o,e)=>ToggleSize());
+        menu.Items.Add(Ui.CloseMenu,null,(o,e)=>Close());
         menu.Closed+=(o,e)=>menu.Dispose();
         menu.Show(p);
     }

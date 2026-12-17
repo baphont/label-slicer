@@ -1,0 +1,96 @@
+[繁體中文（台灣）](README.md) · **English (US)** · [日本語](README.ja-JP.md)
+
+<img src="assets/jc-work.svg" alt="JC.WORK" width="175">
+
+# Label Slicer｜JC.WORK
+
+Split PDF shipping sheets into individual labels on Windows.
+
+The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
+
+**[Download Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [jc.work](https://link.jc-factory.net/)
+
+Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **100 × 150 mm**. The app runs on Windows 10 and 11 x64 without installation.
+
+## Window controls
+
+Drag the empty space at the top to move the window. Double-click there to maximize or restore it, or right-click for the window menu. Use × to close the app and the buttons at the bottom left to change themes.
+
+| Dark · Original | Light · Hojicha |
+| --- | --- |
+| ![Label Slicer dark](docs/en-US/preview.png) | ![Label Slicer light](docs/en-US/light.png) |
+
+[Compact window](docs/en-US/compact.png)
+
+## Change paper size
+
+Open **Paper**, select a size on the left, and check the preview on the right. **Apply** keeps your list and selections. Labels and logos share the paper size. Logo auto fill ignores the saved margins until you turn it off.
+
+![60 × 40 mm paper with 2 mm margins](docs/en-US/paper.png)
+
+- **Presets** include 100 × 150, 100 × 100, 80 × 50, 60 × 40, 50 × 30, and 40 × 30 mm. The menu lists the six most recent sizes, 4 × 6 in (101.6 × 152.4 mm), A6, and A4. **Defaults** restores 100 × 150 mm with no margins.
+- **Custom sizes** range from 5 to 500 mm on each axis in 0.1 mm increments. Press ⇄ to swap width and height. Margins are in millimeters.
+- **Auto rotation** turns artwork 90° clockwise when the orientation differs from the paper. You can disable it. Rotation set in the crop layout takes precedence. Labels stay centered and retain their aspect ratio. Paper settings affect output only.
+- **Printing** works best with the loaded paper size selected in the driver. Add an unsupported size in the driver or save a PDF. Direct label printing scales the page to fit the printable area. Test barcode readability on a sample before printing a batch on smaller stock.
+
+## Crop layouts
+
+| Source | Mode | Behavior |
+| --- | --- | --- |
+| Taiwan 7-ELEVEN 交貨便 shipping sheets | Auto | Looks for dashed borders, code areas, and spacing. Stops if a label appears cut off. |
+| One label per page | Full page | Centers the page and can trim excess white space. |
+| Other regularly spaced labels | Grid | Choose 1–6 rows and columns, outside margins, and gaps. Check the first-page guides before applying. |
+
+![2 × 2 grid on the original sheet](docs/en-US/grid.png)
+
+For a 2 × 2 sheet with 5% outside margins and 10% gaps, enter 5 for all four margins and 10 for both gaps. Horizontal values use the page width, vertical values the height. Applying a grid selects all cells again, from left to right and top to bottom. **Uncheck blank cells on the last page.** Process different layouts separately. Landscape cells can be rotated clockwise.
+
+## Preview and output
+
+1. Drop PDFs into the app. Select a row to preview it and press Space to toggle the checkbox. **Original** affects only the screen preview.
+2. Check the number of labels, crop boundaries, and clear space around barcodes. Detection uses geometry. It does not decode or verify shipping barcodes.
+3. **Save PDF** exports the checked items in list order as grayscale raster pages at up to 16 pixels per mm, capped at 4,096 pixels on the long side. Choose a new filename. When printing from a PDF reader, select actual size.
+4. For direct printing, install the driver and verify the paper, printer, and quantity. Checkmarks clear once the queue accepts the job. If the driver reports an error, check the queue before trying again.
+
+## Print Logo
+
+Load an image or choose one PDF page. Crop, pan, zoom, rotate, invert the image, adjust the black-and-white threshold, fill the page, or export a PDF. Filling the page can crop the edges. Keep the required quiet zones around barcodes. The included sample shows a generic box.
+
+| Dark · Original | Light · Hojicha |
+| --- | --- |
+| ![LOGO dark](docs/en-US/logo-dark.png) | ![LOGO light](docs/en-US/logo-light.png) |
+
+**Auto fill** replaces zoom with **Bleed**. The default is 1.0 mm per edge, adjustable from 0 to 3 mm. Drag to choose what stays on the paper. The preview and PDF show the trimmed page. Direct printing sends extra artwork beyond the edges so the driver can clip it.
+
+If the original image has a white border, remove it with **Crop**. If the printed logo still has a white strip on the right, try setting the paper width **3–5 mm wider** than the physical sheet. This is the total increase in width, separate from per-edge bleed. Paper size is shared with shipping labels. A printer’s nonprintable area may still leave a margin.
+
+D520 speed and density controls require the matching Bluetooth driver and use its defaults unless overridden. The app tries to restore overridden settings after printing. Avoid sending other jobs during that time. Other printers use their driver settings.
+
+## Local data
+
+The app processes files locally and has no order account, customer database, or automatic upload. The footer logo opens the JC.WORK website when clicked.
+
+Settings are stored under `%LOCALAPPDATA%\jc.work\LabelSlicer\`. The `paper.xml` file stores recent sizes, `layout.xml` stores the crop layout, and `artwork.xml` may contain the last image and printer name. Keep these files private. To reset a setting, close the app and move the corresponding file out of that folder.
+
+## Build and test
+
+Use Windows PowerShell 5.1 or PowerShell 7 on 64-bit Windows with .NET Framework 4.8 and the built-in Windows PDF and printing components. No external PDF library or NuGet package is required.
+
+```powershell
+.\build.ps1 -Test
+.\out\LabelSlicer.exe --export input.pdf output.pdf
+.\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
+Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
+```
+
+`--export` always uses automatic detection and ignores GUI settings. The default is 100 × 150 mm. Optional arguments are width and height in mm, in that order. Use a period for decimals. Exit codes are 0 for success, 1 for conversion failure, and 2 for incomplete arguments.
+
+Tests generate synthetic PDFs and previews under `out`. They query the D520 paper settings if its driver is installed. No print jobs are sent. Test margins, barcode readability, and speed on your own hardware.
+
+The executable is unsigned. Check the download against the published SHA-256. A local build may have a different hash.
+
+## License
+
+Code and documentation use the [MIT license](LICENSE). The [app icon](assets/NOTICE.md) retains its brand rights. You can remove `assets/app.png` before building. This is an independent project. 交貨便, 7-ELEVEN, and printer names identify compatible formats and devices.
+
+[jc.work](https://link.jc-factory.net/)

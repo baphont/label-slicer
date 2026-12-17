@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing.Printing;
 using System.Xml;
@@ -16,7 +16,7 @@ class LogoSpeed {
  static XmlElement Option(XmlDocument x,string field){
   foreach(XmlElement f in x.GetElementsByTagName("Feature","*"))
    if(f.GetAttribute("name").Split(':').Last()==field)return f.SelectSingleNode("./*[local-name()='Option']") as XmlElement;
-  throw new InvalidOperationException("此驅動沒有提供所選列印欄位，請改選「跟隨驅動」。");
+  throw new InvalidOperationException(Ui.FieldError);
  }
  static string Get(XmlDocument x,string field){return Option(x,field).GetAttribute("name").Split(':').Last();}
  static void Set(XmlDocument x,string field,string val){
@@ -51,13 +51,13 @@ class LogoSpeed {
  }
  public static void Run(PrintDocument job,int level,int density,Action send){
   if(level==0&&density==-1){send();return;}
-  if(level<0||level>6||density< -1||density>15||job.PrinterSettings.PrinterName!=Printer)throw new InvalidOperationException("請選擇 D520 藍牙印表機或跟隨驅動。");
+  if(level<0||level>6||density< -1||density>15||job.PrinterSettings.PrinterName!=Printer)throw new InvalidOperationException(Ui.D520Error);
   using(var gate=new Mutex(false,@"Local\jc.work.label_slicer.d520")){
-   try{if(!gate.WaitOne(0))throw new InvalidOperationException("另一筆 LOGO 正在處理。");}catch(AbandonedMutexException){}
+   try{if(!gate.WaitOne(0))throw new InvalidOperationException(Ui.OtherLogo);}catch(AbandonedMutexException){}
    try{
     using(var server=new LocalPrintServer())using(var q=server.GetPrintQueue(Printer))
     using(var conv=new PrintTicketConverter(Printer,1)){
-     q.Refresh();if(q.NumberOfJobs!=0)throw new InvalidOperationException("請等 D520 佇列清空後再印 LOGO。");
+     q.Refresh();if(q.NumberOfJobs!=0)throw new InvalidOperationException(Ui.QueueBusy);
      var old=q.UserPrintTicket;var xml=Load(old);
      string prevS=Get(xml,key),prevD=Get(xml,ink);
      string wantS=level==0?prevS:"Option"+level, wantD=density<0?prevD:"Option"+(density+1);
@@ -67,7 +67,7 @@ class LogoSpeed {
       byte[] mode=conv.ConvertPrintTicketToDevMode(From(xml),BaseDevModeType.UserDefault,PrintTicketScope.JobScope);
       Attach(job,mode);
       var real=JobSettings(conv,job);
-      if(Get(real,key)!=wantS||Get(real,ink)!=wantD)throw new InvalidOperationException("驅動未接受指定速度或濃度，未送印。請選「跟隨驅動」。");
+      if(Get(real,key)!=wantS||Get(real,ink)!=wantD)throw new InvalidOperationException(Ui.DriverRejected);
       send();
      }finally{
       q.Refresh();var current=Load(q.UserPrintTicket);
@@ -81,7 +81,7 @@ class LogoSpeed {
        if((s&&Get(restored,key)!=prevS)||(d&&Get(restored,ink)!=prevD)){
         q.UserPrintTicket=restore;q.Commit();q.Refresh();restored=Load(q.UserPrintTicket);
         if((s&&Get(restored,key)!=prevS)||(d&&Get(restored,ink)!=prevD))
-         throw new InvalidOperationException("未能確認 D520 設定復原，請先檢查列印佇列與驅動設定，不要重送。");
+         throw new InvalidOperationException(Ui.RestoreFailed);
        }
       }
      }

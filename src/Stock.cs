@@ -15,16 +15,16 @@ public sealed class Stock {
     public void Validate(){
         foreach(decimal v in new[]{Width,Height,Margin})
             if(v<0 || v>500 || decimal.Round(v,1)!=v)
-                throw new InvalidDataException("尺寸須在範圍內，最多一位小數。");
-        if(Width<5 || Height<5)throw new InvalidDataException("寬、高各為 5 到 500 mm。");
+                throw new InvalidDataException(Ui.SizeFormat);
+        if(Width<5 || Height<5)throw new InvalidDataException(Ui.SizeRange);
         if(Math.Min(Width,Height)-2*Margin<1)
-            throw new InvalidDataException("留白過大，請至少保留 1 mm 內容。");
+            throw new InvalidDataException(Ui.MarginError);
     }
     static string Num(decimal v){return v.ToString("0.#",CultureInfo.InvariantCulture);}
     public string Title {get{return Num(Width)+" × "+Num(Height)+" mm";}}
     public string FilePart {get{return Num(Width)+"x"+Num(Height)+"mm";}}
-    public string Direction {get{return Width>Height?"橫式":Width<Height?"直式":"正方形";}}
-    public string Detail {get{return Direction+"  ·  留白 "+Num(Margin)+" mm";}}
+    public string Direction {get{return Width>Height?Ui.Landscape:Width<Height?Ui.Portrait:Ui.Square;}}
+    public string Detail {get{return Direction+Ui.Margin+Num(Margin)+" mm";}}
     public static string Points(decimal v){return (v*72m/25.4m).ToString("0.######",CultureInfo.InvariantCulture);}
     public static int Units(decimal mm){return (int)Math.Round(mm*100/25.4m,MidpointRounding.AwayFromZero);}
     public Size PrintSize {get{return new Size(Units(Width),Units(Height));}}
@@ -51,7 +51,7 @@ public sealed class Stock {
         var px=Pixels;
         using(var src=slip.Image()){
             if(slip.Finished){
-                if(src.Size!=px)throw new InvalidDataException("圖案與紙張尺寸不同，請重新預覽。");
+                if(src.Size!=px)throw new InvalidDataException(Ui.Mismatch);
                 return new Bitmap(src);
             }
             if(!slip.FixedDirection && ShouldRotate(src.Size))src.RotateFlip(RotateFlipType.Rotate90FlipNone);
@@ -133,48 +133,48 @@ sealed class StockEditor:WindowFrame {
     public StockEditor(Stock initial,Slip slip,Artwork model,Bitmap mono){
         art=model;fixedDirection=slip!=null && slip.FixedDirection;
         image=art!=null?mono:slip==null?null:slip.Image();
-        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text="列印尺寸｜JC.WORK";Font=new Font("Microsoft JhengHei UI",10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text=Ui.SizeTitle;Font=new Font(Ui.FontName,10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
         StartPosition=FormStartPosition.CenterParent;
         MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(690,460);
-        TextAt("列印尺寸",22,13,156,36).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
-        TextAt("單位  mm",230,18,90,28).ForeColor=mint;
+        TextAt(Ui.PaperSize,22,13,156,36).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
+        TextAt(Ui.Units,230,18,90,28).ForeColor=mint;
         int i=0;
         foreach(var pair in new[]{new[]{100,150},new[]{100,100},new[]{80,50},new[]{60,40},new[]{50,30},new[]{40,30}}){
             var p=new Stock{Width=pair[0],Height=pair[1]};
             Act(p.Title.Replace(" mm",""),22+i%3*100,60+i/3*42,94,()=>UseSize(p)).Tag=p.FilePart;i++;
         }
         recent.DropDownStyle=ComboBoxStyle.DropDownList;recent.FlatStyle=FlatStyle.Flat;recent.BackColor=ink;recent.ForeColor=ForeColor;
-        recent.DrawMode=DrawMode.OwnerDrawFixed;recent.ItemHeight=24;
+        recent.DropDownWidth=410;recent.DrawMode=DrawMode.OwnerDrawFixed;recent.ItemHeight=24;
         recent.DrawItem+=(o,e)=>{
             if(e.Index<0)return;
             bool hi=(e.State & DrawItemState.Selected)!=0 && (e.State & DrawItemState.ComboBoxEdit)==0;
             using(var brush=new SolidBrush(Tea.Light?(hi?Tea.Box:Tea.Card):(hi?Color.FromArgb(23,62,64):ink)))e.Graphics.FillRectangle(brush,e.Bounds);
             TextRenderer.DrawText(e.Graphics,recent.Items[e.Index].ToString(),Font,e.Bounds,ForeColor,TextFormatFlags.Left|TextFormatFlags.VerticalCenter);
         };
-        recent.Items.Add("最近使用與其他紙張…");
+        recent.Items.Add(Ui.RecentSizes);
         choices.AddRange(Stock.History());
-        foreach(var p in choices)recent.Items.Add("最近   "+p.Title+"   留白 "+p.Margin+" mm");
+        foreach(var p in choices)recent.Items.Add(Ui.Recent+p.Title+Ui.RecentMargin+p.Margin+" mm");
         int historyCount=choices.Count;
-        choices.Add(new Stock{Width=101.6m,Height=152.4m});recent.Items.Add("4 × 6 吋   ·   101.6 × 152.4 mm");
+        choices.Add(new Stock{Width=101.6m,Height=152.4m});recent.Items.Add(Ui.Inches);
         choices.Add(new Stock{Width=105,Height=148});recent.Items.Add("A6   ·   105 × 148 mm");
         choices.Add(new Stock{Width=210,Height=297});recent.Items.Add("A4   ·   210 × 297 mm");
         Add(recent,22,153,294,30);recent.SelectedIndex=0;
         recent.SelectedIndexChanged+=(o,e)=>{if(recent.SelectedIndex>0){int n=recent.SelectedIndex-1;recent.SelectedIndex=0;if(n<historyCount)Set(choices[n]);else UseSize(choices[n]);}};
-        wide=Field("寬度",22,194,115,5);tall=Field("高度",201,194,115,5);
-        Act("⇄",146,219,46,()=>Set(new Stock{Width=tall.Value,Height=wide.Value,Margin=pad.Value,Rotate=turn.Checked})).AccessibleName="交換寬高";
-        pad=Field("四邊留白",22,271,115,0);pad.Enabled=art==null||!art.AutoFill;
-        turn.Text="自動旋轉標籤";Add(turn,155,295,169,34);turn.CheckedChanged+=(o,e)=>RefreshStock();
+        wide=Field(Ui.Width,22,194,115,5);tall=Field(Ui.Height,201,194,115,5);
+        Act("⇄",146,219,46,()=>Set(new Stock{Width=tall.Value,Height=wide.Value,Margin=pad.Value,Rotate=turn.Checked})).AccessibleName=Ui.Swap;
+        pad=Field(Ui.Margins,22,271,115,0);pad.Enabled=art==null||!art.AutoFill;
+        turn.Text=Ui.Rotate;Add(turn,155,295,169,34);turn.CheckedChanged+=(o,e)=>RefreshStock();
         turn.Enabled=art==null&&!fixedDirection;
-        if(!turn.Enabled)turn.Text=art!=null?"沿用 LOGO 角度":"沿用裁切方向";
-        TextAt(art!=null && art.AutoFill?"LOGO 自動鋪滿會忽略四邊留白。":"標籤與 LOGO 共用紙張。",22,350,300,30).ForeColor=Color.FromArgb(168,190,191);
-        Toolbar(this,8,14,50,false);TextAt("預覽",340,10,164,34);Add(sheet,340,52,328,238);sheet.BackColor=ink;sheet.Paint+=Preview;
+        if(!turn.Enabled)turn.Text=art!=null?Ui.LogoAngle:Ui.CropAngle;
+        TextAt(art!=null && art.AutoFill?Ui.IgnoreMargins:Ui.PaperShared,22,350,300,30).ForeColor=Color.FromArgb(168,190,191);
+        Toolbar(this,8,14,50,false);TextAt(Ui.Preview,340,10,164,34);Add(sheet,340,52,328,238);sheet.BackColor=ink;sheet.Paint+=Preview;
         summary=TextAt("",340,296,328,35);summary.TextAlign=ContentAlignment.MiddleCenter;summary.ForeColor=mint;
         warning=TextAt("",340,330,328,54);warning.TextAlign=ContentAlignment.MiddleCenter;
-        Act("恢復預設",22,400,115,()=>Set(new Stock()));
-        CancelButton=Act("取消",416,400,105,()=>{DialogResult=DialogResult.Cancel;});
-        apply=Act("套用尺寸",531,400,137,()=>{
+        Act(Ui.Defaults,22,400,115,()=>Set(new Stock()));
+        CancelButton=Act(Ui.Cancel,416,400,105,()=>{DialogResult=DialogResult.Cancel;});
+        apply=Act(Ui.ApplySize,531,400,137,()=>{
             try{Result.Save();DialogResult=DialogResult.OK;}
-            catch(Exception ex){MessageBox.Show(this,ex.Message,"無法儲存尺寸");}
+            catch(Exception ex){MessageBox.Show(this,ex.Message,Ui.SizeError);}
         });
         apply.BackColor=mint;apply.ForeColor=ink;AcceptButton=apply;Set(initial);Tea.Dialog(this);
     }
@@ -199,8 +199,8 @@ sealed class StockEditor:WindowFrame {
         summary.Text=Result.Direction+"   ·   "+Result.Title;
         try{
             Result.Validate();apply.Enabled=true;warning.ForeColor=ForeColor;
-            warning.Text=image==null?"示意圖  ·  虛線內為可排版範圍":art!=null?"右側有白邊，可試著將寬度加大 3～5 mm。\n紙張尺寸會同步套用至標籤。":
-                (!fixedDirection&&Result.ShouldRotate(image.Size)?"旋轉 90°  ·  ":"")+"等比例置中，請核對條碼大小。";
+            warning.Text=image==null?Ui.Diagram:art!=null?Ui.WidthTip:
+                (!fixedDirection&&Result.ShouldRotate(image.Size)?Ui.Turn:"")+Ui.BarcodeHint;
         }catch(InvalidDataException e){apply.Enabled=false;warning.ForeColor=Color.Salmon;warning.Text=e.Message;}
         sheet.Invalidate();
     }

@@ -134,6 +134,11 @@ class Tests {
     // Do not let the JIT initialize the theme from a real profile before TestHome is set.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     static int Run(string dir){
+            Console.WriteLine("UI: "+Ui.Locale);
+            Check(Ui.Resolve("zh-Hant-TW")=="zh-TW" && Ui.Resolve("ja")=="ja-JP" &&
+                  Ui.Resolve("en_GB")=="en-US" && Ui.Resolve("fr-FR")=="en-US","display language resolution");
+            Check(Ui.All==(Ui.Locale=="zh-TW"?"全選":Ui.Locale=="ja-JP"?"全選択":"All"),"localized label");
+            Check(Ui.ImageFilter.Split('|').Length==6 && Ui.PdfFilter.EndsWith("|*.pdf"),"localized file filters");
             var input=Path.Combine(dir,"sample.pdf");
             var output=Path.Combine(dir,"result.pdf");
             Output.Save(input,new List<Slip>{Sample(1),Sample(5)});
@@ -202,14 +207,14 @@ class Tests {
             new Stock().Save();
             using(var editor=new StockEditor(custom,slips[0],null,null)){
                 Capture(editor,Path.Combine(dir,"paper.png"));
-                var swap=editor.Controls.OfType<Button>().Single(b=>b.AccessibleName=="交換寬高");
+                var swap=editor.Controls.OfType<Button>().Single(b=>b.AccessibleName==Ui.Swap);
                 editor.Controls.OfType<Button>().Single(b=>b.Text=="50 × 30").PerformClick();
                 Check(editor.Result.Margin==2,"preset preserves chosen margin");
                 editor.Controls.OfType<Button>().Single(b=>b.Text=="60 × 40").PerformClick();
                 swap.PerformClick();Check(editor.Result.Width==40 && editor.Result.Height==60,"swap paper width and height");
                 Get<NumericUpDown>(editor,"pad").Value=22;
                 Check(!Get<Button>(editor,"apply").Enabled,"invalid margin disables apply");
-                editor.Controls.OfType<Button>().Single(b=>b.Text=="恢復預設").PerformClick();
+                editor.Controls.OfType<Button>().Single(b=>b.Text==Ui.Defaults).PerformClick();
                 Check(editor.Result.Width==100 && editor.Result.Height==150 && editor.Result.Margin==0 && Get<Button>(editor,"apply").Enabled,"one click reset");
                 editor.Controls.OfType<Button>().Single(b=>b.Text=="50 × 30").PerformClick();
                 Check(editor.Result.Width==50 && editor.Result.Height==30,"one click preset");
@@ -321,13 +326,18 @@ class Tests {
             using(var logo=new LogoForm("",xml)){
                 Check(logo.model.AutoFill && logo.Controls["teaBar"].Controls["teaLink"]!=null,"LOGO view and footer");
                 Check(logo.Paper.Title==custom.Title && Math.Abs(logo.canvas.Area().Width/logo.canvas.Area().Height-1.5)<.01,"shared LOGO stock and canvas ratio");
-                Check(logo.Text=="LOGO 列印｜JC.WORK" && logo.Icon!=null,"artwork branding");
+                Check(logo.Text==Ui.LogoTitle && logo.Icon!=null,"artwork branding");
                 Capture(logo,Path.Combine(dir,"art.png"));
                 ((RadioButton)logo.Controls["teaBar"].Controls["teaLight"]).Checked=true;
                 Capture(logo,Path.Combine(dir,"art-light.png"));
                 var tip=(Label)logo.Controls.Find("logoPaperTip",true).Single();
-                Check(tip.Visible && tip.Text.Contains("3～5 mm") && tip.Parent.Controls.Cast<Control>().All(c=>c==tip||!c.Visible||!c.Bounds.IntersectsWith(tip.Bounds)),"LOGO paper hint clear of controls");
+                Check(tip.Visible && (tip.Text.Contains("3～5 mm")||tip.Text.Contains("3–5 mm")) && tip.Parent.Controls.Cast<Control>().All(c=>c==tip||!c.Visible||!c.Bounds.IntersectsWith(tip.Bounds)),"LOGO paper hint clear of controls");
                 Check(TextRenderer.MeasureText(tip.Text,tip.Font).Width<=tip.ClientSize.Width,"LOGO paper hint fits");
+                var notice=(Label)logo.Controls.Find("driverNotice",true).Single();
+                var measure=TextRenderer.MeasureText(notice.Text,notice.Font,new Size(notice.Width,1000),TextFormatFlags.WordBreak);
+                Check(measure.Height<=notice.Height,"D520 warning fits");
+                var density=Get<ComboBox>(logo,"density");
+                Check(density.Items[1].ToString()=="0"+Ui.Lightest && density.Items[16].ToString()=="15"+Ui.Darkest,"localized density range");
                 var bleed=Get<NumericUpDown>(logo,"bleed");
                 Check(bleed.Visible && bleed.Value==1m && !Get<NumericUpDown>(logo,"zoom").Visible,"automatic bleed replaces zoom");
                 bleed.Value=1.4m;logo.fill.Checked=false;
