@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("Label Slicer")]
 [assembly: AssemblyCompany("JC.WORK")]
 [assembly: AssemblyCopyright("Copyright 2026 JC.WORK")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";

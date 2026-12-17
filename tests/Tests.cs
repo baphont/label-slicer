@@ -141,7 +141,7 @@ class Tests {
             Check(Ui.ImageFilter.Split('|').Length==6 && Ui.PdfFilter.EndsWith("|*.pdf"),"localized file filters");
             var input=Path.Combine(dir,"sample.pdf");
             var output=Path.Combine(dir,"result.pdf");
-            Output.Save(input,new List<Slip>{Sample(1),Sample(5)});
+            Output.Save(input,new List<Slip>{Sample(1),Sample(5)},new Stock{Width=100,Height=150});
             Fails<IOException>(()=>Output.Save(input,new List<Slip>{Sample(1)}),"existing files protected");
             var grid=new Layout{Auto=false,Columns=2,Rows=2,Left=5,Top=5,Right=5,Bottom=5,GapX=10,GapY=10};
             var boxes=grid.Boxes(new Size(1000,1000)).ToArray();
@@ -170,15 +170,31 @@ class Tests {
             var subset=new List<Slip>{slips[1],slips[6]};
             Output.Save(output,subset);
             string pdf=Encoding.ASCII.GetString(File.ReadAllBytes(output));
-            Check(pdf.Contains("/Count 2 ") && pdf.Contains("283.464567 425.19685"),"selection and 100 x 150 mm MediaBox");
+            Check(pdf.Contains("/Count 2 ") && pdf.Split(new[]{"/MediaBox [0 0 288 432]"},StringSplitOptions.None).Length==3,"4 x 6 in MediaBox on every selected page");
             var custom=new Stock{Width=60,Height=40,Margin=2};
-            var inch=new Stock{Width=101.6m,Height=152.4m};
+            var inch=Stock.Inches(4,6);
+            Check(new Stock().Title=="4 × 6″ / 101.6 × 152.4 mm" && inch.Title==new Stock().Title,"inch default and exact conversion");
+            var all=Stock.Presets().Concat(Stock.OtherSizes()).ToList();
+            Check(Stock.Presets().Length==6 && all.Select(p=>p.FilePart).Distinct().Count()==18,"18 distinct inch sizes");
+            foreach(var p in all){
+                p.Validate();
+                Check(Stock.Inches(Stock.ToInches(p.Width),Stock.ToInches(p.Height)).Title==p.Title,"inch round trip "+p.Title);
+            }
+            bool flip;
+            var exactPaper=new System.Drawing.Printing.PaperSize("exact",400,600);
+            Check(inch.Select(new[]{new System.Drawing.Printing.PaperSize("near",401,599),exactPaper},out flip)==exactPaper && !flip,"prefer exact 4 x 6 over similar driver size");
+            var frac=Stock.Inches(2.125m,1.375m);
+            Check(frac.MetricText=="53.975 × 34.925 mm" && frac.FilePart=="53.975x34.925mm","fractional stock without rounding");
+            string fractional=Path.Combine(dir,"fractional.pdf");
+            Output.Save(fractional,subset,frac);
+            Check(Encoding.ASCII.GetString(File.ReadAllBytes(fractional)).Contains("/MediaBox [0 0 153 99]"),"fractional MediaBox");
+
             Check(inch.PrintSize==new Size(400,600) && Stock.Points(inch.Width)=="288" && Stock.Points(inch.Height)=="432","4 x 6 in is distinct from metric");
-            Check(custom.Title=="60 × 40 mm" && custom.FilePart=="60x40mm" && custom.Pixels==new Size(960,640),"custom paper size and name");
+            Check(custom.MetricText=="60 × 40 mm" && custom.FilePart=="60x40mm" && custom.Pixels==new Size(960,640),"custom paper size and name");
             Check(new Stock{Width=500,Height=500}.Pixels.Width==4096,"bounded large raster");
             Fails<InvalidDataException>(()=>new Stock{Width=0}.Validate(),"reject zero width");
             Fails<InvalidDataException>(()=>new Stock{Width=30,Margin=15}.Validate(),"reject margins covering label");
-            Fails<InvalidDataException>(()=>new Stock{Height=33.12m}.Validate(),"reject hidden precision");
+            Fails<InvalidDataException>(()=>new Stock{Height=33.12345m}.Validate(),"reject hidden precision");
             Check(custom.ShouldRotate(new Size(400,500)) && !custom.ShouldRotate(new Size(500,400)),"rotate only for better fit");
             var center=Stock.Fit(new Size(300,300),new RectangleF(0,0,960,640));
             Check(center.Width==center.Height && Math.Abs(center.X-160)<.01,"square code aspect preserved");
@@ -200,26 +216,48 @@ class Tests {
             using(var widePage=Task.Run(()=>Reader.LogoPage(customPdf,1,true,out count)).GetAwaiter().GetResult()){
                 Check(count==2 && Math.Abs((double)widePage.Width/widePage.Height-1.5)<.003,"Windows PDF renderer verifies landscape aspect");
             }
+            File.WriteAllText(Identity.Settings("paper.xml"),"<ArrayOfStock><Stock><Width>100</Width><Height>150</Height></Stock></ArrayOfStock>");
+            Check(Stock.Load().Title==inch.Title && Stock.History()[0].Width==100,"old default upgraded, exact original available in history");
+            Stock.History()[0].Save();
+            Check(Stock.Load().Width==100,"explicitly reselected metric profile persists");
+            File.WriteAllText(Identity.Settings("paper.xml"),"<bad/>");
             inch.Save();custom.Save();custom.Save();
             Check(Stock.Load().Margin==2 && Stock.History().Count==2 && Stock.History()[1].Width==101.6m,"recent paper, decimal persistence and deduplication");
             File.WriteAllText(Identity.Settings("paper.xml"),"<bad/>");
-            Check(Stock.Load().Title=="100 × 150 mm","invalid profile falls back to default");
-            new Stock().Save();
+            Check(Stock.Load().Title==inch.Title,"invalid profile falls back to default");
+            inch.Save();
             using(var editor=new StockEditor(custom,slips[0],null,null)){
-                Capture(editor,Path.Combine(dir,"paper.png"));
                 var swap=editor.Controls.OfType<Button>().Single(b=>b.AccessibleName==Ui.Swap);
-                editor.Controls.OfType<Button>().Single(b=>b.Text=="50 × 30").PerformClick();
-                Check(editor.Result.Margin==2,"preset preserves chosen margin");
-                editor.Controls.OfType<Button>().Single(b=>b.Text=="60 × 40").PerformClick();
+                var wide=Get<NumericUpDown>(editor,"wide");var tall=Get<NumericUpDown>(editor,"tall");
+                var pad=Get<NumericUpDown>(editor,"pad");
+                Check(wide.DecimalPlaces==3 && wide.Increment==.125m && pad.DecimalPlaces==1,"inch input, millimeter margin");
+                pad.Value=3;
+                Check(editor.Result.Width==60 && editor.Result.Height==40,"legacy stock survives margin change");
+                pad.Value=2;
+                Capture(editor,Path.Combine(dir,"legacy-paper.png"));
                 swap.PerformClick();Check(editor.Result.Width==40 && editor.Result.Height==60,"swap paper width and height");
-                Get<NumericUpDown>(editor,"pad").Value=22;
+                swap.PerformClick();Check(editor.Result.FilePart==custom.FilePart,"repeated swap keeps exact metric stock");
+                editor.Controls.OfType<Button>().Single(b=>b.AccessibleName==inch.Title).PerformClick();
+                Check(editor.Result.Margin==2 && editor.Result.Title==inch.Title,"preset preserves chosen margin");
+                Capture(editor,Path.Combine(dir,"paper.png"));
+                wide.Focus();wide.Text=2.125m.ToString();
+                Check(editor.Result.Width==53.975m,"typed inches update preview before focus leaves");
+                tall.Focus();tall.Value=1.375m;
+                Check(editor.Result.Title==frac.Title && Get<Label>(editor,"summary").Text.Contains(frac.MetricText),"custom inches in summary");
+                swap.PerformClick();Check(editor.Result.Width==34.925m && editor.Result.Height==53.975m,"inch swap");
+                pad.Value=22;
                 Check(!Get<Button>(editor,"apply").Enabled,"invalid margin disables apply");
                 editor.Controls.OfType<Button>().Single(b=>b.Text==Ui.Defaults).PerformClick();
-                Check(editor.Result.Width==100 && editor.Result.Height==150 && editor.Result.Margin==0 && Get<Button>(editor,"apply").Enabled,"one click reset");
-                editor.Controls.OfType<Button>().Single(b=>b.Text=="50 × 30").PerformClick();
-                Check(editor.Result.Width==50 && editor.Result.Height==30,"one click preset");
+                Check(editor.Result.Title==inch.Title && editor.Result.Margin==0 && Get<Button>(editor,"apply").Enabled,"one click reset");
+                editor.Controls.OfType<Button>().Single(b=>b.AccessibleName==Stock.Inches(2,1.5m).Title).PerformClick();
+                Check(editor.Result.Width==50.8m && editor.Result.Height==38.1m,"one click preset");
+                var recent=Get<ComboBox>(editor,"recent");
+                recent.SelectedIndex=recent.Items.IndexOf(Stock.Inches(2.25m,1.25m).Title);
+                Check(editor.Result.Width==57.15m && editor.Result.Height==31.75m,"additional sizes");
+                wide.Value=19.685m;tall.Value=18.999m;
+                Capture(editor,Path.Combine(dir,"long-paper.png"));
             }
-            Check(Stock.Load().Width==100,"cancel leaves saved paper unchanged");
+            Check(Stock.Load().Title==inch.Title,"cancel leaves saved paper unchanged");
             using(var picked=Task.Run(()=>Reader.LogoPage(output,2,true,out count)).GetAwaiter().GetResult()){
                 Check(count==2 && picked.Height>=4094,"independent LOGO PDF page 2");
             }
@@ -240,7 +278,7 @@ class Tests {
             using(var image=art.GetImage())using(var mono=art.Mono(image)){
                 art.Pan(image,new RectangleF(0,0,1600,2400),0,0,10000,-10000);
                 Check(Math.Abs(art.PanX)<=1 && Math.Abs(art.PanY)<=1,"rotated fill pan bounds");
-                using(var result=art.Make(mono).Image())Check(result.Width==1600 && result.Height==2400,"image to label");
+                using(var result=art.Make(mono).Image())Check(result.Size==inch.Pixels,"image to label");
             }
             using(var original=art.GetImage())using(var mono=art.Mono(original)){
                 var actual=art.Make(mono,custom);
@@ -291,6 +329,9 @@ class Tests {
                 Check(!paperButton.Bounds.IntersectsWith(Get<Button>(window,"logoButton").Bounds) && !paperButton.Bounds.IntersectsWith(Get<Button>(window,"layoutButton").Bounds),"no overlapping toolbar buttons at minimum width");
                 Check(!Get<Label>(window,"status").Bounds.IntersectsWith(bar.Bounds),"footer at minimum width");
                 Check(window.CloseButton.Left>logoButton.Right && logoButton.Left>paperButton.Right,"minimum width toolbar spacing");
+                window.SetStock(Stock.Inches(19.685m,18.999m));
+                Capture(window,Path.Combine(dir,"long.png"));
+                window.SetStock(inch);
                 Capture(window,Path.Combine(dir,"compact.png"));
                 window.CloseButton.PerformClick();
                 Check(window.IsDisposed,"X closes main window");
@@ -304,28 +345,28 @@ class Tests {
             if(System.Drawing.Printing.PrinterSettings.InstalledPrinters.Cast<string>().Contains(LogoSpeed.Printer)){
                 using(var job=Output.Prepare(LogoSpeed.Printer,subset)){
                     var paper=job.DefaultPageSettings.PaperSize;
-                    Check(Math.Abs(paper.Width-394)<=1 && Math.Abs(paper.Height-591)<=1,"D520 paper probe only");
+                    Check(inch.Matches(new Size(paper.Width,paper.Height)),"D520 paper probe only");
                 }
                 try{
                     using(var job=Output.Prepare(LogoSpeed.Printer,subset,custom))
                         Check(custom.Matches(job.DefaultPageSettings.Bounds.Size),"D520 accepted 60 x 40 mm, no print");
                 }catch(Exception e){
-                    if(!e.Message.Contains("驅動未提供"))throw;
+                    if(!e.Message.Contains(Ui.NoDriver))throw;
                     Check(true,"D520 rejected 60 x 40 mm, stopped before printing");
                 }
-                var rotated=new Stock{Width=150,Height=100};
+                var rotated=Stock.Inches(6,4);
                 try{
                     using(var job=Output.Prepare(LogoSpeed.Printer,subset,rotated))
                         Check(rotated.Matches(job.DefaultPageSettings.Bounds.Size),"D520 landscape rotated stock, no print");
                 }catch(Exception e){
-                    if(!e.Message.Contains("驅動未提供"))throw;
+                    if(!e.Message.Contains(Ui.NoDriver))throw;
                     Check(true,"D520 rejected rotated stock, stopped before printing");
                 }
             }else Console.WriteLine("SKIP D520 driver not installed");
-            custom.Save();
+            Stock.Inches(3,2).Save();
             using(var logo=new LogoForm("",xml)){
                 Check(logo.model.AutoFill && logo.Controls["teaBar"].Controls["teaLink"]!=null,"LOGO view and footer");
-                Check(logo.Paper.Title==custom.Title && Math.Abs(logo.canvas.Area().Width/logo.canvas.Area().Height-1.5)<.01,"shared LOGO stock and canvas ratio");
+                Check(logo.Paper.Title==Stock.Inches(3,2).Title && Math.Abs(logo.canvas.Area().Width/logo.canvas.Area().Height-1.5)<.01,"shared LOGO stock and canvas ratio");
                 Check(logo.Text==Ui.LogoTitle && logo.Icon!=null,"artwork branding");
                 Capture(logo,Path.Combine(dir,"art.png"));
                 ((RadioButton)logo.Controls["teaBar"].Controls["teaLight"]).Checked=true;

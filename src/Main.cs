@@ -366,8 +366,8 @@ class LabelsForm:WindowFrame {
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   head.Paint+=(s,e)=>Identity.Paint(e.Graphics,18,14,38);
   Caption(head,new Label(),"Label Slicer",68,0,158,66,new Font("Segoe UI",16,FontStyle.Bold),dark,top);
-  Btn(head,sizeButton,Ui.Paper+stock.Title+"  ▾",373,14,202,38,Color.FromArgb(23,62,64),teal,top);
-  sizeButton.AccessibleName=Ui.PaperSize;
+  Btn(head,sizeButton,stock.ButtonTitle,373,14,202,38,Color.FromArgb(23,62,64),teal,top);
+  Stock.StyleButton(sizeButton);
   sizeButton.Click+=(s,e)=>{
    if(busy)return;
    using(var editor=new StockEditor(stock,list.SelectedItem as Slip,null,null)){
@@ -435,7 +435,7 @@ class LabelsForm:WindowFrame {
   UpdateButtons();
  }
  internal void SetStock(Stock value){
-  stock=value;sizeButton.Text=Ui.Paper+stock.Title+"  ▾";
+  stock=value;sizeButton.Text=stock.ButtonTitle;
   orientation.Text=stock.Detail;ShowLabel();
   status.Text=Ui.PaperStatus+stock.Title+Ui.CheckPaper;
  }
@@ -526,12 +526,17 @@ static class Program {
  [STAThread]static int Main(string[] args){
   try{
    if(args.Length>0&&args[0]=="--export"){
-    if(args.Length!=3&&args.Length!=5)return 2;
+    bool inches=args.Length==6 && args[3]=="--in";
+    if(args.Length!=3&&args.Length!=5&&!inches)return 2;
     var paper=new Stock();
-    if(args.Length==5){
+    if(args.Length==5||inches){
      var culture=System.Globalization.CultureInfo.InvariantCulture;
      var style=System.Globalization.NumberStyles.AllowDecimalPoint;
-     if(!decimal.TryParse(args[3],style,culture,out paper.Width)||!decimal.TryParse(args[4],style,culture,out paper.Height))return 2;
+     if(!decimal.TryParse(args[args.Length-2],style,culture,out paper.Width)||!decimal.TryParse(args[args.Length-1],style,culture,out paper.Height))return 2;
+     if(inches){
+      if(paper.Width>19.685m||paper.Height>19.685m||decimal.Round(paper.Width,3)!=paper.Width||decimal.Round(paper.Height,3)!=paper.Height)return 2;
+      paper=Stock.Inches(paper.Width,paper.Height);
+     }
      try{paper.Validate();}catch(InvalidDataException){return 2;}
     }
     var batch=Task.Run(()=>Reader.Read(new[]{args[1]})).GetAwaiter().GetResult();

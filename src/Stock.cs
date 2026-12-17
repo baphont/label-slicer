@@ -10,23 +10,47 @@ using System.Xml;
 using System.Xml.Serialization;
 
 public sealed class Stock {
-    public decimal Width=100, Height=150, Margin;
+    public const decimal MmPerInch=25.4m;
+    public decimal Width=4*MmPerInch, Height=6*MmPerInch, Margin;
+    public static Stock Inches(decimal w,decimal h){
+        return new Stock{Width=w*MmPerInch,Height=h*MmPerInch};
+    }
+    public static decimal ToInches(decimal mm){
+        return decimal.Round(mm/MmPerInch,3,MidpointRounding.AwayFromZero);
+    }
+    public static Stock[] Presets(){
+        return new[]{Inches(4,6),Inches(4,4),Inches(4,3),Inches(3,2),Inches(2,1.5m),Inches(2,1)};
+    }
+    public static Stock[] OtherSizes(){
+        return new[]{Inches(4,2),Inches(4,1),Inches(3,3),Inches(3,1.5m),Inches(3,1),Inches(2.5m,1.5m),
+            Inches(2.25m,1.25m),Inches(2,2),Inches(2,1.25m),Inches(1.5m,1.25m),Inches(1.5m,1),Inches(1,1)};
+    }
     public bool Rotate=true;
+    [XmlAttribute] public bool InchProfile;
     public void Validate(){
-        foreach(decimal v in new[]{Width,Height,Margin})
-            if(v<0 || v>500 || decimal.Round(v,1)!=v)
+        foreach(decimal v in new[]{Width,Height})
+            if(v<0 || v>500 || decimal.Round(v,4)!=v)
                 throw new InvalidDataException(Ui.SizeFormat);
+        if(Margin<0||Margin>500||decimal.Round(Margin,1)!=Margin)throw new InvalidDataException(Ui.SizeFormat);
         if(Width<5 || Height<5)throw new InvalidDataException(Ui.SizeRange);
         if(Math.Min(Width,Height)-2*Margin<1)
             throw new InvalidDataException(Ui.MarginError);
     }
-    static string Num(decimal v){return v.ToString("0.#",CultureInfo.InvariantCulture);}
-    public string Title {get{return Num(Width)+" × "+Num(Height)+" mm";}}
+    static string Num(decimal v){return v.ToString("0.####",CultureInfo.InvariantCulture);}
+    public string InchText {get{return Num(ToInches(Width))+" × "+Num(ToInches(Height))+"″";}}
+    public string Title {get{return InchText+" / "+MetricText;}}
+    public string ButtonTitle {get{return (Title.Length<=26?Title:InchText+" /\n"+MetricText)+" ▾";}}
+    internal static void StyleButton(Button button){
+        button.UseCompatibleTextRendering=true;
+        button.Font=new Font("Segoe UI",12,FontStyle.Regular,GraphicsUnit.Pixel);
+        button.AccessibleName=Ui.PaperSize;
+    }
+    public string MetricText {get{return Num(Width)+" × "+Num(Height)+" mm";}}
     public string FilePart {get{return Num(Width)+"x"+Num(Height)+"mm";}}
     public string Direction {get{return Width>Height?Ui.Landscape:Width<Height?Ui.Portrait:Ui.Square;}}
     public string Detail {get{return Direction+Ui.Margin+Num(Margin)+" mm";}}
-    public static string Points(decimal v){return (v*72m/25.4m).ToString("0.######",CultureInfo.InvariantCulture);}
-    public static int Units(decimal mm){return (int)Math.Round(mm*100/25.4m,MidpointRounding.AwayFromZero);}
+    public static string Points(decimal v){return (v*72m/MmPerInch).ToString("0.######",CultureInfo.InvariantCulture);}
+    public static int Units(decimal mm){return (int)Math.Round(mm*100/MmPerInch,MidpointRounding.AwayFromZero);}
     public Size PrintSize {get{return new Size(Units(Width),Units(Height));}}
     public Size Pixels {
         get {
@@ -69,11 +93,14 @@ public sealed class Stock {
     public PaperSize Select(IEnumerable<PaperSize> options,out bool landscape){
         var sizes=options.ToList();
         landscape=false;
-        var direct=sizes.FirstOrDefault(p=>Matches(new Size(p.Width,p.Height)));
+        var exact=PrintSize;
+        var direct=sizes.FirstOrDefault(p=>p.Width==exact.Width && p.Height==exact.Height)
+            ??sizes.FirstOrDefault(p=>Matches(new Size(p.Width,p.Height)));
         if(direct!=null)return direct;
-        var flipped=sizes.FirstOrDefault(p=>Matches(new Size(p.Height,p.Width)));
+        var flipped=sizes.FirstOrDefault(p=>p.Height==exact.Width && p.Width==exact.Height)
+            ??sizes.FirstOrDefault(p=>Matches(new Size(p.Height,p.Width)));
         if(flipped!=null){landscape=true;return flipped;}
-        return new PaperSize(Title,PrintSize.Width,PrintSize.Height);
+        return new PaperSize(FilePart,PrintSize.Width,PrintSize.Height);
     }
     public static List<Stock> History(){
         try{
@@ -85,10 +112,16 @@ public sealed class Stock {
             }
         }catch(Exception){return new List<Stock>();}
     }
-    public static Stock Load(){return History().FirstOrDefault()??new Stock();}
+    public static Stock Load(){
+        var p=History().FirstOrDefault()??new Stock();
+        // Upgrade the former default without rewriting the user's paper history.
+        if(!p.InchProfile && p.Width==100 && p.Height==150 && p.Margin==0 && p.Rotate)return new Stock();
+        return p;
+    }
     public void Save(){
         Validate();
         var list=History().Where(p=>p.FilePart!=FilePart).Take(5).ToList();
+        InchProfile=true;
         list.Insert(0,this);
         string path=Identity.Settings("paper.xml"),tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
@@ -111,6 +144,7 @@ sealed class StockEditor:WindowFrame {
     readonly bool fixedDirection;
     readonly List<Stock> choices=new List<Stock>();
     bool loading;
+    Stock selected;
     internal Stock Result;
     T Add<T>(T c,int x,int y,int w,int h)where T:Control{
         c.SetBounds(x,y,w,h);Controls.Add(c);return c;
@@ -122,29 +156,38 @@ sealed class StockEditor:WindowFrame {
         var b=Add(new Button{Text=s,Cursor=Cursors.Hand,FlatStyle=FlatStyle.Flat,BackColor=ink,ForeColor=mint},x,y,w,36);
         b.FlatAppearance.BorderSize=0;b.Click+=(o,e)=>click();return b;
     }
-    NumericUpDown Field(string caption,int x,int y,int w,decimal min){
+    NumericUpDown Field(string caption,int x,int y,int w,bool inches){
         TextAt(caption,x,y,w,24);
-        var n=Add(new NumericUpDown{AccessibleName=caption,Minimum=min,Maximum=500,DecimalPlaces=1,Increment=1,
+        var n=Add(new NumericUpDown{AccessibleName=caption,Minimum=inches?0.197m:0m,Maximum=inches?19.685m:500m,
+             DecimalPlaces=inches?3:1,Increment=inches?0.125m:1m,
              TextAlign=HorizontalAlignment.Center,BackColor=ink,ForeColor=ForeColor,BorderStyle=BorderStyle.FixedSingle,
              Font=new Font("Segoe UI",13)},x,y+29,w,34);
         n.Enter+=(o,e)=>n.Select(0,n.Text.Length);
-        n.ValueChanged+=(o,e)=>RefreshStock();return n;
+        n.ValueChanged+=(o,e)=>RefreshStock();
+        if(inches)n.TextChanged+=(o,e)=>{
+            // Do not ask NumericUpDown for Value mid-keystroke: that commits partial text.
+            decimal typed;
+            if(!loading && n.ContainsFocus && decimal.TryParse(n.Text,out typed) &&
+                typed>=n.Minimum && typed<=n.Maximum)RefreshStock(n,typed);
+        };
+        return n;
     }
     public StockEditor(Stock initial,Slip slip,Artwork model,Bitmap mono){
         art=model;fixedDirection=slip!=null && slip.FixedDirection;
         image=art!=null?mono:slip==null?null:slip.Image();
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);Text=Ui.SizeTitle;Font=new Font(Ui.FontName,10);BackColor=card;ForeColor=Color.FromArgb(224,237,236);
         StartPosition=FormStartPosition.CenterParent;
-        MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(690,460);
+        MaximizeBox=MinimizeBox=false;AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(780,460);
         TextAt(Ui.PaperSize,22,13,156,36).Font=new Font(Font.FontFamily,15,FontStyle.Bold);
-        TextAt(Ui.Units,230,18,90,28).ForeColor=mint;
+        TextAt(Ui.Units,190,18,214,28).ForeColor=mint;
         int i=0;
-        foreach(var pair in new[]{new[]{100,150},new[]{100,100},new[]{80,50},new[]{60,40},new[]{50,30},new[]{40,30}}){
-            var p=new Stock{Width=pair[0],Height=pair[1]};
-            Act(p.Title.Replace(" mm",""),22+i%3*100,60+i/3*42,94,()=>UseSize(p)).Tag=p.FilePart;i++;
+        foreach(var p in Stock.Presets()){
+            var preset=Act(p.InchText+"\n"+p.MetricText,22+i%3*130,53+i/3*48,124,()=>UseSize(p));
+            preset.Tag=p.FilePart;preset.Height=44;preset.AccessibleName=p.Title;
+            preset.Font=new Font("Segoe UI",13,FontStyle.Regular,GraphicsUnit.Pixel);i++;
         }
         recent.DropDownStyle=ComboBoxStyle.DropDownList;recent.FlatStyle=FlatStyle.Flat;recent.BackColor=ink;recent.ForeColor=ForeColor;
-        recent.DropDownWidth=410;recent.DrawMode=DrawMode.OwnerDrawFixed;recent.ItemHeight=24;
+        recent.DropDownWidth=510;recent.DrawMode=DrawMode.OwnerDrawFixed;recent.ItemHeight=24;
         recent.DrawItem+=(o,e)=>{
             if(e.Index<0)return;
             bool hi=(e.State & DrawItemState.Selected)!=0 && (e.State & DrawItemState.ComboBoxEdit)==0;
@@ -155,24 +198,22 @@ sealed class StockEditor:WindowFrame {
         choices.AddRange(Stock.History());
         foreach(var p in choices)recent.Items.Add(Ui.Recent+p.Title+Ui.RecentMargin+p.Margin+" mm");
         int historyCount=choices.Count;
-        choices.Add(new Stock{Width=101.6m,Height=152.4m});recent.Items.Add(Ui.Inches);
-        choices.Add(new Stock{Width=105,Height=148});recent.Items.Add("A6   ·   105 × 148 mm");
-        choices.Add(new Stock{Width=210,Height=297});recent.Items.Add("A4   ·   210 × 297 mm");
-        Add(recent,22,153,294,30);recent.SelectedIndex=0;
+        foreach(var p in Stock.OtherSizes()){choices.Add(p);recent.Items.Add(p.Title);}
+        Add(recent,22,153,384,30);recent.SelectedIndex=0;
         recent.SelectedIndexChanged+=(o,e)=>{if(recent.SelectedIndex>0){int n=recent.SelectedIndex-1;recent.SelectedIndex=0;if(n<historyCount)Set(choices[n]);else UseSize(choices[n]);}};
-        wide=Field(Ui.Width,22,194,115,5);tall=Field(Ui.Height,201,194,115,5);
-        Act("⇄",146,219,46,()=>Set(new Stock{Width=tall.Value,Height=wide.Value,Margin=pad.Value,Rotate=turn.Checked})).AccessibleName=Ui.Swap;
-        pad=Field(Ui.Margins,22,271,115,0);pad.Enabled=art==null||!art.AutoFill;
-        turn.Text=Ui.Rotate;Add(turn,155,295,169,34);turn.CheckedChanged+=(o,e)=>RefreshStock();
+        wide=Field(Ui.Width+" (in)",22,194,155,true);tall=Field(Ui.Height+" (in)",251,194,155,true);
+        Act("⇄",191,219,46,()=>Set(new Stock{Width=Result.Height,Height=Result.Width,Margin=pad.Value,Rotate=turn.Checked})).AccessibleName=Ui.Swap;
+        pad=Field(Ui.Margins+" (mm)",22,271,155,false);pad.Enabled=art==null||!art.AutoFill;
+        turn.Text=Ui.Rotate;Add(turn,195,295,212,34);turn.CheckedChanged+=(o,e)=>RefreshStock();
         turn.Enabled=art==null&&!fixedDirection;
         if(!turn.Enabled)turn.Text=art!=null?Ui.LogoAngle:Ui.CropAngle;
-        TextAt(art!=null && art.AutoFill?Ui.IgnoreMargins:Ui.PaperShared,22,350,300,30).ForeColor=Color.FromArgb(168,190,191);
-        Toolbar(this,8,14,50,false);TextAt(Ui.Preview,340,10,164,34);Add(sheet,340,52,328,238);sheet.BackColor=ink;sheet.Paint+=Preview;
-        summary=TextAt("",340,296,328,35);summary.TextAlign=ContentAlignment.MiddleCenter;summary.ForeColor=mint;
-        warning=TextAt("",340,330,328,54);warning.TextAlign=ContentAlignment.MiddleCenter;
+        TextAt(art!=null && art.AutoFill?Ui.IgnoreMargins:Ui.PaperShared,22,350,385,30).ForeColor=Color.FromArgb(168,190,191);
+        Toolbar(this,8,14,50,false);TextAt(Ui.Preview,430,10,164,34);Add(sheet,430,52,328,238);sheet.BackColor=ink;sheet.Paint+=Preview;
+        summary=TextAt("",430,296,328,35);summary.TextAlign=ContentAlignment.MiddleCenter;summary.ForeColor=mint;
+        warning=TextAt("",430,330,328,54);warning.TextAlign=ContentAlignment.MiddleCenter;
         Act(Ui.Defaults,22,400,115,()=>Set(new Stock()));
-        CancelButton=Act(Ui.Cancel,416,400,105,()=>{DialogResult=DialogResult.Cancel;});
-        apply=Act(Ui.ApplySize,531,400,137,()=>{
+        CancelButton=Act(Ui.Cancel,506,400,105,()=>{DialogResult=DialogResult.Cancel;});
+        apply=Act(Ui.ApplySize,621,400,137,()=>{
             try{Result.Save();DialogResult=DialogResult.OK;}
             catch(Exception ex){MessageBox.Show(this,ex.Message,Ui.SizeError);}
         });
@@ -186,17 +227,26 @@ sealed class StockEditor:WindowFrame {
         Set(new Stock{Width=p.Width,Height=p.Height,Margin=pad.Value,Rotate=turn.Checked});
     }
     void Set(Stock p){
-        loading=true;wide.Value=p.Width;tall.Value=p.Height;pad.Value=p.Margin;turn.Checked=p.Rotate;loading=false;RefreshStock();
+        loading=true;selected=p;wide.Value=Stock.ToInches(p.Width);tall.Value=Stock.ToInches(p.Height);pad.Value=p.Margin;turn.Checked=p.Rotate;loading=false;RefreshStock();
     }
-    void RefreshStock(){
+    static decimal Dimension(decimal value,decimal original){
+        // Untouched metric dimensions must survive margin changes and two swaps exactly.
+        decimal inches=decimal.Round(value,3,MidpointRounding.AwayFromZero);
+        return inches==Stock.ToInches(original)?original:inches*Stock.MmPerInch;
+    }
+    void RefreshStock(NumericUpDown editing=null,decimal typed=0){
         if(loading)return;
-        Result=new Stock{Width=decimal.Round(wide.Value,1),Height=decimal.Round(tall.Value,1),Margin=decimal.Round(pad.Value,1),Rotate=turn.Checked};
+        Result=new Stock{
+            Width=Dimension(editing==wide?typed:wide.Value,selected.Width),
+            Height=Dimension(editing==tall?typed:tall.Value,selected.Height),
+            Margin=decimal.Round(pad.Value,1),Rotate=turn.Checked
+        };
         foreach(var b in Controls.OfType<Button>().Where(b=>b.Tag!=null)){
             bool chosen=(string)b.Tag==Result.FilePart;
             b.BackColor=Tea.Light?Tea.Box:chosen?Color.FromArgb(23,72,69):ink;
             b.FlatAppearance.BorderColor=Tea.Accent;b.FlatAppearance.BorderSize=chosen?1:0;
         }
-        summary.Text=Result.Direction+"   ·   "+Result.Title;
+        summary.Text=Result.Title.Length>30?Result.InchText+" /\n"+Result.MetricText:Result.Direction+"   ·   "+Result.Title;
         try{
             Result.Validate();apply.Enabled=true;warning.ForeColor=ForeColor;
             warning.Text=image==null?Ui.Diagram:art!=null?Ui.WidthTip:

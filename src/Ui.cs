@@ -204,7 +204,7 @@ internal static class Ui {
     internal static readonly string QueueBusy=Pick("請等 D520 佇列清空後再印 LOGO。","Wait for the D520 print queue to empty before printing the logo.","D520 の印刷キューが空になってからロゴを印刷してください。");
     internal static readonly string DriverRejected=Pick("驅動未接受指定速度或濃度，未送印。請選「跟隨驅動」。","The driver rejected the speed or density. Nothing was sent. Select Driver default.","速度または濃度が拒否されました。印刷は送信されていません。「ドライバー設定」を選択してください。");
     internal static readonly string RestoreFailed=Pick("未能確認 D520 設定復原，請先檢查列印佇列與驅動設定，不要重送。","D520 settings may not have been restored. Check the queue and driver settings. Do not resend.","D520 の設定が元に戻ったか確認できません。再送せず、印刷キューとドライバー設定をご確認ください。");
-    internal static readonly string SizeFormat=Pick("尺寸須在範圍內，最多一位小數。","Enter a valid size with at most one decimal place.","サイズは範囲内で小数第 1 位まで指定してください。");
+    internal static readonly string SizeFormat=Pick("請檢查尺寸範圍及小數位數。","Check the size and decimal places.","サイズの範囲と小数点以下の桁数を確認してください。");
     internal static readonly string SizeRange=Pick("寬、高各為 5 到 500 mm。","Width and height must each be 5–500 mm.","幅と高さはそれぞれ 5～500 mm です。");
     internal static readonly string MarginError=Pick("留白過大，請至少保留 1 mm 內容。","Reduce margins to leave at least 1 mm for content.","余白を小さくして印刷領域を 1 mm 以上確保してください。");
 
@@ -215,11 +215,10 @@ internal static class Ui {
     internal static readonly string Mismatch=Pick("圖案與紙張尺寸不同，請重新預覽。","Artwork no longer matches the paper. Preview again.","図柄と用紙のサイズが異なります。プレビューを更新してください。");
     internal static readonly string SizeTitle=Pick("列印尺寸｜JC.WORK","Paper Size｜JC.WORK","用紙サイズ｜JC.WORK");
 
-    internal static readonly string Units=Pick("單位  mm","Units: mm","単位 mm");
+    internal static readonly string Units=Pick("英吋 / 公釐","Inches / mm","インチ / mm");
     internal static readonly string RecentSizes=Pick("最近使用與其他紙張…","Recent and other sizes…","最近使った用紙・その他…");
     internal static readonly string Recent=Pick("最近   ","Recent  ","履歴  ");
     internal static readonly string RecentMargin=Pick("   留白 "," · Margin ","　余白 ");
-    internal static readonly string Inches=Pick("4 × 6 吋   ·   101.6 × 152.4 mm","4 × 6 in · 101.6 × 152.4 mm","4 × 6 インチ · 101.6 × 152.4 mm");
     internal static readonly string Width=Pick("寬度","Width","幅");
     internal static readonly string Height=Pick("高度","Height","高さ");
     internal static readonly string Swap=Pick("交換寬高","Swap width and height","幅と高さを入れ替え");

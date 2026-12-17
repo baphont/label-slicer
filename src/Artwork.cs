@@ -313,14 +313,14 @@ class LogoForm:WindowFrame {
   main.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Right;
   Txt(side,"LOGO",20,10,84,40).Font=new Font("Segoe UI",14,FontStyle.Bold);
   Button paperButton=null;
-  paperButton=Btn(side,Ui.Paper+Paper.Title+"  ▾",105,10,207,38,()=>{
+  paperButton=Btn(side,Paper.ButtonTitle,105,10,207,38,()=>{
    using(var editor=new StockEditor(Paper,null,model,canvas.Mono)){
     if(editor.ShowDialog(this)!=DialogResult.OK)return;
-    canvas.Paper=editor.Result;paperButton.Text=Ui.Paper+Paper.Title+"  ▾";
+    canvas.Paper=editor.Result;paperButton.Text=Paper.ButtonTitle;
     canvas.Invalidate();note.Text=Ui.Applied+Paper.Title+Ui.Shared;
    }
   });
-  paperButton.AccessibleName=Ui.PaperSize;
+  Stock.StyleButton(paperButton);
   var paperTip=Txt(side,Ui.PaperTip,20,51,304,25);
   paperTip.Name="logoPaperTip";paperTip.ForeColor=mint;
   Btn(side,Ui.LoadLogo,20,78,156,38,Pick,true);

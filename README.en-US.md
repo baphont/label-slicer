@@ -8,9 +8,9 @@ Split PDF shipping sheets into individual labels on Windows.
 
 The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
 
-**[Download Label Slicer v1.3.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
+**[Download Label Slicer v1.4.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
 
-Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **100 × 150 mm**. The app runs on Windows 10 and 11 x64 without installation.
+Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **4 × 6 in (101.6 × 152.4 mm)**. The app runs on Windows 10 and 11 x64 without installation.
 
 ## Window controls
 
@@ -24,12 +24,13 @@ Drag the empty space at the top to move the window. Double-click there to maximi
 
 ## Change paper size
 
-Open **Paper**, select a size on the left, and check the preview on the right. **Apply** keeps your list and selections. Labels and logos share the paper size. Logo auto fill ignores the saved margins until you turn it off.
+Click the **paper size** in the top bar, select a size on the left, and check the preview on the right. **Apply** keeps your list and selections. Labels and logos share the paper size. Logo auto fill ignores the saved margins until you turn it off.
 
-![60 × 40 mm paper with 2 mm margins](docs/en-US/paper.png)
+![4 × 6 in paper with 2 mm margins](docs/en-US/paper.png)
 
-- **Presets** include 100 × 150, 100 × 100, 80 × 50, 60 × 40, 50 × 30, and 40 × 30 mm. The menu lists the six most recent sizes, 4 × 6 in (101.6 × 152.4 mm), A6, and A4. **Defaults** restores 100 × 150 mm with no margins.
-- **Custom sizes** range from 5 to 500 mm on each axis in 0.1 mm increments. Press ⇄ to swap width and height. Margins are in millimeters.
+- **Presets** include 4 × 6, 4 × 4, 4 × 3, 3 × 2, 2 × 1.5, and 2 × 1 in. The menu lists 12 more sizes and up to six recent choices. **Defaults** restores 4 × 6 in with zero margins.
+- **Custom sizes** accept 0.197–19.685 in per side with up to three decimal places. The arrows step by ⅛ in. Press ⇄ to swap width and height. The preview converts inches to mm at 25.4 mm per inch. Margins and logo bleed stay in mm.
+- **Upgrading** replaces the old 100 × 150 mm default with 4 × 6 in (101.6 × 152.4 mm). If you still use the old stock, select the saved original from recent sizes. Other custom dimensions keep their exact values.
 - **Auto rotation** turns artwork 90° clockwise when the orientation differs from the paper. You can disable it. Rotation set in the crop layout takes precedence. Labels stay centered and retain their aspect ratio. Paper settings affect output only.
 - **Printing** works best with the loaded paper size selected in the driver. Add an unsupported size in the driver or save a PDF. Direct label printing scales the page to fit the printable area. Test barcode readability on a sample before printing a batch on smaller stock.
 
@@ -79,11 +80,12 @@ Use Windows PowerShell 5.1 or PowerShell 7 on 64-bit Windows with .NET Framework
 ```powershell
 .\build.ps1 -Test
 .\out\LabelSlicer.exe --export input.pdf output.pdf
+.\out\LabelSlicer.exe --export input.pdf label.pdf --in 2.125 1.375
 .\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
 Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 ```
 
-`--export` always uses automatic detection and ignores GUI settings. The default is 100 × 150 mm. Optional arguments are width and height in mm, in that order. Use a period for decimals. Exit codes are 0 for success, 1 for conversion failure, and 2 for incomplete arguments.
+`--export` always uses automatic detection and ignores GUI settings. The default is 4 × 6 in. Use `--in width height` for inches. Two numbers without a flag still specify width and height in mm. Use a period for decimals. Exit codes are 0 for success, 1 for conversion failure, and 2 for incomplete arguments.
 
 Tests generate synthetic PDFs and previews under `out`. They query the D520 paper settings if its driver is installed. No print jobs are sent. Test margins, barcode readability, and speed on your own hardware.
 
