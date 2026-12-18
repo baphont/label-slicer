@@ -6,12 +6,12 @@ using System.IO;
 using System.Windows.Forms;
 using System.Reflection;
 
-[assembly: AssemblyTitle("Label Slicer")]
-[assembly: AssemblyProduct("Label Slicer")]
+[assembly: AssemblyTitle("JCW-Label")]
+[assembly: AssemblyProduct("JCW-Label")]
 [assembly: AssemblyCompany("JC.WAAKU")]
 [assembly: AssemblyCopyright("Copyright 2026 JC.WAAKU")]
-[assembly: AssemblyVersion("1.4.1.0")]
-[assembly: AssemblyFileVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";

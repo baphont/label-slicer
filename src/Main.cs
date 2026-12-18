@@ -359,13 +359,13 @@ class LabelsForm:WindowFrame {
  }
  public LabelsForm(string[] args){
   var top=AnchorStyles.Top|AnchorStyles.Left;var bottom=AnchorStyles.Bottom|AnchorStyles.Left;var lr=AnchorStyles.Left|AnchorStyles.Right;
-  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer｜JC.WAAKU";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
+  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="JCW-Label｜JC.WAAKU";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
   var work=Screen.FromPoint(Cursor.Position).WorkingArea;
   ClientSize=new Size(902,730);MinimumSize=new Size(760,575);AllowDrop=true;
   var head=new Panel{BackColor=Color.FromArgb(14,30,34)}; Put(this,head,0,0,902,66,top|lr);
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   head.Paint+=(s,e)=>Identity.Paint(e.Graphics,18,14,38);
-  Caption(head,new Label(),"Label Slicer",68,0,158,66,new Font("Segoe UI",16,FontStyle.Bold),dark,top);
+  Caption(head,new Label(),"JCW-Label",68,0,158,66,new Font("Segoe UI",16,FontStyle.Bold),dark,top);
   Btn(head,sizeButton,stock.ButtonTitle,373,14,202,38,Color.FromArgb(23,62,64),teal,top);
   Stock.StyleButton(sizeButton);
   sizeButton.Click+=(s,e)=>{

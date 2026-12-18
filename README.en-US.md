@@ -2,13 +2,13 @@
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WAAKU
+# JCW-Label｜JC.WAAKU
 
-Split PDF shipping sheets into individual labels on Windows.
+Label cutting and printing for Windows
 
 The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
 
-**[Download Label Slicer v1.4.1 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
+**[Download JCW-Label v1.4.2 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
 Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **4 × 6 in (101.6 × 152.4 mm)**. The app runs on Windows 10 and 11 x64 without installation.
 
@@ -18,7 +18,7 @@ Drag the empty space at the top to move the window. Double-click there to maximi
 
 | Dark · Original | Light · Hojicha |
 | --- | --- |
-| ![Label Slicer dark](docs/en-US/preview.png) | ![Label Slicer light](docs/en-US/light.png) |
+| ![JCW-Label dark](docs/en-US/preview.png) | ![JCW-Label light](docs/en-US/light.png) |
 
 [Compact window](docs/en-US/compact.png)
 
@@ -79,10 +79,10 @@ Use Windows PowerShell 5.1 or PowerShell 7 on 64-bit Windows with .NET Framework
 
 ```powershell
 .\build.ps1 -Test
-.\out\LabelSlicer.exe --export input.pdf output.pdf
-.\out\LabelSlicer.exe --export input.pdf label.pdf --in 2.125 1.375
-.\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
-Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
+.\out\JCW-Label.exe --export input.pdf output.pdf
+.\out\JCW-Label.exe --export input.pdf label.pdf --in 2.125 1.375
+.\out\JCW-Label.exe --export input.pdf wide.pdf 60 40
+Get-FileHash .\out\JCW-Label.exe -Algorithm SHA256
 ```
 
 `--export` always uses automatic detection and ignores GUI settings. The default is 4 × 6 in. Use `--in width height` for inches. Two numbers without a flag still specify width and height in mm. Use a period for decimals. Exit codes are 0 for success, 1 for conversion failure, and 2 for incomplete arguments.

@@ -2,13 +2,13 @@
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WAAKU
+# JCW-Label｜JC.WAAKU
 
-Windows 標籤裁切工具
+Windows 標籤裁切與列印工具
 
 啟動時會依系統的顯示語言選用繁體中文（台灣）、美式英文或日文，其他語言使用英文。
 
-**[下載 Label Slicer v1.4.1 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
+**[下載 JCW-Label v1.4.2 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
 
 把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **4 × 6 吋 (101.6 × 152.4 mm)**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，免安裝。
 
@@ -18,7 +18,7 @@ Windows 標籤裁切工具
 
 | 深色 · 原配色 | 淺色 · 焙茶 |
 | --- | --- |
-| ![Label Slicer dark](docs/preview.png) | ![Label Slicer light](docs/light.png) |
+| ![JCW-Label dark](docs/preview.png) | ![JCW-Label light](docs/light.png) |
 
 [小視窗預覽](docs/compact.png)
 
@@ -73,10 +73,10 @@ D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅
 
 ```powershell
 .\build.ps1 -Test
-.\out\LabelSlicer.exe --export input.pdf output.pdf
-.\out\LabelSlicer.exe --export input.pdf label.pdf --in 2.125 1.375
-.\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
-Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
+.\out\JCW-Label.exe --export input.pdf output.pdf
+.\out\JCW-Label.exe --export input.pdf label.pdf --in 2.125 1.375
+.\out\JCW-Label.exe --export input.pdf wide.pdf 60 40
+Get-FileHash .\out\JCW-Label.exe -Algorithm SHA256
 ```
 
 `--export` 固定使用自動偵測，不讀取圖形介面的設定。預設輸出 4 × 6 吋。用 `--in 寬 高` 指定英吋，直接提供兩個數字仍以 mm 計算。小數點使用半形句點。成功回傳 0，轉檔失敗回傳 1，參數不完整回傳 2。合成測試會在 `out` 產生測試 PDF 和預覽，若已安裝 D520 驅動會讀取紙張設定。測試不會送出列印工作。實際紙張邊界、掃碼和速度仍需用自己的設備試印。

@@ -41,7 +41,7 @@ $iconFlag=@('/win32icon:out\tag.ico')
 }
 
 $flags=@('/resource:assets\light.png,light.png','/resource:assets\dark.png,dark.png','/nologo','/codepage:65001','/utf8output','/platform:x64','/optimize+') + $iconFlag
-& "$fw/csc.exe" @flags /target:winexe /out:out\LabelSlicer.exe @refs @extra @files
+& "$fw/csc.exe" @flags /target:winexe /out:out\JCW-Label.exe @refs @extra @files
 if ($LASTEXITCODE) {throw "App build failed"}
 if ($Test) {
     & "$fw/csc.exe" @flags /target:exe /main:Tests /out:out\Tests.exe @refs @extra @files 'tests\Tests.cs'
@@ -49,7 +49,7 @@ if ($Test) {
     & './out/Tests.exe'
     if($LASTEXITCODE){throw "Tests failed"}
 }
-$hash=(Get-FileHash 'out/LabelSlicer.exe' -Algorithm SHA256).Hash
-Set-Content -LiteralPath 'out/SHA256SUMS.txt' -Value "$hash  LabelSlicer.exe" -Encoding ASCII
-Write-Output "LabelSlicer.exe SHA-256 $hash"
+$hash=(Get-FileHash 'out/JCW-Label.exe' -Algorithm SHA256).Hash
+Set-Content -LiteralPath 'out/SHA256SUMS.txt' -Value "$hash  JCW-Label.exe" -Encoding ASCII
+Write-Output "JCW-Label.exe SHA-256 $hash"
 } finally {Pop-Location}

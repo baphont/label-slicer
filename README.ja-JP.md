@@ -2,13 +2,13 @@
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WAAKU
+# JCW-Label｜JC.WAAKU
 
-PDF の発送伝票を 1 枚ずつ切り出す Windows 用ツール
+Windows 用ラベル裁断・印刷ツール
 
 起動時にシステムの表示言語に合わせて、日本語、繁体字中国語（台湾）、英語（米国）のいずれかで表示します。その他の言語では英語で表示します。
 
-**[Label Slicer v1.4.1 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
+**[JCW-Label v1.4.2 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
 複数の PDF を開き、切り抜き範囲を確認して、必要な伝票だけを印刷または PDF に保存できます。初期設定は **4 × 6 インチ (101.6 × 152.4 mm)** です。Windows 10 / 11 の 64 ビット版で動作し、インストールは不要です。
 
@@ -18,7 +18,7 @@ PDF の発送伝票を 1 枚ずつ切り出す Windows 用ツール
 
 | ダーク（従来色） | ライト（ほうじ茶） |
 | --- | --- |
-| ![Label Slicer dark](docs/ja-JP/preview.png) | ![Label Slicer light](docs/ja-JP/light.png) |
+| ![JCW-Label dark](docs/ja-JP/preview.png) | ![JCW-Label light](docs/ja-JP/light.png) |
 
 [小さいウィンドウでの表示](docs/ja-JP/compact.png)
 
@@ -79,10 +79,10 @@ D520 の速度と濃度は対応する Bluetooth ドライバーでのみ設定�
 
 ```powershell
 .\build.ps1 -Test
-.\out\LabelSlicer.exe --export input.pdf output.pdf
-.\out\LabelSlicer.exe --export input.pdf label.pdf --in 2.125 1.375
-.\out\LabelSlicer.exe --export input.pdf wide.pdf 60 40
-Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
+.\out\JCW-Label.exe --export input.pdf output.pdf
+.\out\JCW-Label.exe --export input.pdf label.pdf --in 2.125 1.375
+.\out\JCW-Label.exe --export input.pdf wide.pdf 60 40
+Get-FileHash .\out\JCW-Label.exe -Algorithm SHA256
 ```
 
 `--export` は常に自動検出を使用し、画面で指定した設定は読みません。初期値は 4 × 6 インチです。`--in 幅 高さ` でインチを指定できます。数値を 2 つだけ指定した場合は従来どおり mm 単位です。小数点には半角ピリオドを使います。終了コードは成功が 0、変換失敗が 1、引数不足が 2 です。

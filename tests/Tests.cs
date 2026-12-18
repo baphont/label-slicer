@@ -291,7 +291,8 @@ class Tests {
             var xml=Identity.Settings("artwork.xml");art.Save(xml);
             Check(Artwork.Load(xml).AutoFill && Artwork.Load(xml).Angle==31,"artwork persists separately");
             using(var window=new LabelsForm(new string[0])){
-                Check(window.Text=="Label Slicer｜JC.WAAKU" && window.Icon!=null,"window branding");
+                Check(Application.ProductName=="JCW-Label" && Application.CompanyName=="JC.WAAKU","Windows product identity");
+                Check(window.Text=="JCW-Label｜JC.WAAKU" && window.Icon!=null,"window branding");
                 var bar=window.Controls["teaBar"];var link=(Button)bar.Controls["teaLink"];
                 Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text=="" && link.AccessibleName=="JC.WAAKU","footer URL and credit");
                 var labels=Get<List<Slip>>(window,"labels");labels.AddRange(slips);
