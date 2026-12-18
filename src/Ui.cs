@@ -35,7 +35,7 @@ internal static class Ui {
     internal static readonly string PageHint=Pick("只匯入選取的這一頁，之後可以裁切或旋轉。","Only this page will be imported. You can crop or rotate it later.","このページだけを取り込みます。後から切り抜きや回転ができます。");
     internal static readonly string PdfError=Pick("無法讀取 PDF，請確認檔案完整且已解除密碼保護。","Cannot read the PDF. Check that it is complete and unlocked.","PDF を読み込めません。ファイルの破損やパスワード保護をご確認ください。");
     internal static readonly string PrinterPrompt=Pick("請選印表機","Select printer","プリンターを選択");
-    internal static readonly string LogoTitle=Pick("LOGO 列印｜JC.WORK","Print Logo｜JC.WORK","ロゴ印刷｜JC.WORK");
+    internal static readonly string LogoTitle=Pick("LOGO 列印｜JC.WAAKU","Print Logo｜JC.WAAKU","ロゴ印刷｜JC.WAAKU");
     internal static readonly string Paper=Pick("紙張   ","Paper ","用紙  ");
     internal static readonly string Applied=Pick("已套用 ","Applied ","適用済み · ");
     internal static readonly string Shared=Pick("，主清單同步使用。",". Also applied to the label list.","。ラベル一覧にも適用されます。");
@@ -111,7 +111,7 @@ internal static class Ui {
     internal static readonly string GridSpaceError=Pick("剩餘空間不足，請縮小邊距或間距。","Not enough room. Reduce margins or gaps.","余白または間隔を小さくしてください。");
 
     internal static readonly string SourceSizeError=Pick("原稿尺寸不足。","The source page is too small.","元のページが小さすぎます。");
-    internal static readonly string TemplateTitle=Pick("裁切範本｜JC.WORK","Crop Layout｜JC.WORK","切り抜き設定｜JC.WORK");
+    internal static readonly string TemplateTitle=Pick("裁切範本｜JC.WAAKU","Crop Layout｜JC.WAAKU","切り抜き設定｜JC.WAAKU");
     internal static readonly string Preview=Pick("預覽","Preview","プレビュー");
     internal static readonly string Template=Pick("裁切範本","Crop layout","切り抜き設定");
     internal static readonly string AutoMode=Pick("交貨便  ·  自動偵測虛線","7-ELEVEN · Detect dashed lines","交貨便 · 破線を自動検出");
@@ -213,7 +213,7 @@ internal static class Ui {
     internal static readonly string Square=Pick("正方形","Square","正方形");
     internal static readonly string Margin=Pick("  ·  留白 "," · Margin "," · 余白 ");
     internal static readonly string Mismatch=Pick("圖案與紙張尺寸不同，請重新預覽。","Artwork no longer matches the paper. Preview again.","図柄と用紙のサイズが異なります。プレビューを更新してください。");
-    internal static readonly string SizeTitle=Pick("列印尺寸｜JC.WORK","Paper Size｜JC.WORK","用紙サイズ｜JC.WORK");
+    internal static readonly string SizeTitle=Pick("列印尺寸｜JC.WAAKU","Paper Size｜JC.WAAKU","用紙サイズ｜JC.WAAKU");
 
     internal static readonly string Units=Pick("英吋 / 公釐","Inches / mm","インチ / mm");
     internal static readonly string RecentSizes=Pick("最近使用與其他紙張…","Recent and other sizes…","最近使った用紙・その他…");

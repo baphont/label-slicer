@@ -291,9 +291,9 @@ class Tests {
             var xml=Identity.Settings("artwork.xml");art.Save(xml);
             Check(Artwork.Load(xml).AutoFill && Artwork.Load(xml).Angle==31,"artwork persists separately");
             using(var window=new LabelsForm(new string[0])){
-                Check(window.Text=="Label Slicer｜JC.WORK" && window.Icon!=null,"window branding");
+                Check(window.Text=="Label Slicer｜JC.WAAKU" && window.Icon!=null,"window branding");
                 var bar=window.Controls["teaBar"];var link=(Button)bar.Controls["teaLink"];
-                Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text=="" && link.AccessibleName=="JC.WORK","footer URL and credit");
+                Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text=="" && link.AccessibleName=="JC.WAAKU","footer URL and credit");
                 var labels=Get<List<Slip>>(window,"labels");labels.AddRange(slips);
                 var list=Get<CheckedListBox>(window,"list");
                 foreach(var slip in slips)list.Items.Add(slip,slip.No<=3);

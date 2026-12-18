@@ -8,10 +8,10 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Label Slicer")]
 [assembly: AssemblyProduct("Label Slicer")]
-[assembly: AssemblyCompany("JC.WORK")]
-[assembly: AssemblyCopyright("Copyright 2026 JC.WORK")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyCompany("JC.WAAKU")]
+[assembly: AssemblyCopyright("Copyright 2026 JC.WAAKU")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";

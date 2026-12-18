@@ -1,14 +1,14 @@
 [繁體中文（台灣）](README.md) · [English (US)](README.en-US.md) · **日本語**
 
-<img src="assets/jc-work.svg" alt="JC.WORK" width="175">
+<img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WORK
+# Label Slicer｜JC.WAAKU
 
 PDF の発送伝票を 1 枚ずつ切り出す Windows 用ツール
 
 起動時にシステムの表示言語に合わせて、日本語、繁体字中国語（台湾）、英語（米国）のいずれかで表示します。その他の言語では英語で表示します。
 
-**[Label Slicer v1.4.0 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
+**[Label Slicer v1.4.1 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
 複数の PDF を開き、切り抜き範囲を確認して、必要な伝票だけを印刷または PDF に保存できます。初期設定は **4 × 6 インチ (101.6 × 152.4 mm)** です。Windows 10 / 11 の 64 ビット版で動作し、インストールは不要です。
 
@@ -69,7 +69,7 @@ D520 の速度と濃度は対応する Bluetooth ドライバーでのみ設定�
 
 ## ローカルデータ
 
-処理は端末内で行います。注文アカウント、顧客データベース、自動アップロード機能はありません。下部の JC.WORK ロゴをクリックするとブラウザーでサイトが開きます。
+処理は端末内で行います。注文アカウント、顧客データベース、自動アップロード機能はありません。下部の JC.WAAKU ロゴをクリックするとブラウザーでサイトが開きます。
 
 設定は `%LOCALAPPDATA%\jc.work\LabelSlicer\` に保存されます。`paper.xml` には用紙履歴、`layout.xml` には切り抜き設定が入ります。`artwork.xml` には前回の画像やプリンター名が含まれる場合があります。これらのファイルは公開しないでください。設定を初期化するには、アプリを終了して該当ファイルを別の場所に移します。
 
@@ -95,4 +95,4 @@ Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 
 コードと文書は [MIT ライセンス](LICENSE) で提供します。[アプリアイコン](assets/NOTICE.md) のブランドに関する権利は留保されます。`assets/app.png` を外してビルドすることもできます。交貨便、7-ELEVEN、プリンターの名称は互換性のある形式と機器を識別するために使用しています。本ツールは独立したプロジェクトです。
 
-[JC.WORK](https://link.jc-factory.net/)
+[JC.WAAKU](https://link.jc-factory.net/)

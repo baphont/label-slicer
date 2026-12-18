@@ -220,7 +220,7 @@ class Output {
   if(pages.Count==0)throw new InvalidOperationException(Ui.CheckFirst);
   var job=new PrintDocument();
   try{
-  job.DocumentName="JC.WORK "+stock.Title+" • "+Ui.Sheets(pages.Count);
+  job.DocumentName="JC.WAAKU "+stock.Title+" • "+Ui.Sheets(pages.Count);
   job.PrinterSettings.PrinterName=name;
   if(!job.PrinterSettings.IsValid)throw new Exception(Ui.SelectInstalled);
   job.PrinterSettings.Copies=1; job.OriginAtMargins=false;
@@ -359,7 +359,7 @@ class LabelsForm:WindowFrame {
  }
  public LabelsForm(string[] args){
   var top=AnchorStyles.Top|AnchorStyles.Left;var bottom=AnchorStyles.Bottom|AnchorStyles.Left;var lr=AnchorStyles.Left|AnchorStyles.Right;
-  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer｜JC.WORK";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
+  AutoScaleMode=AutoScaleMode.None;Font=normal;ForeColor=dark;Text="Label Slicer｜JC.WAAKU";BackColor=bg;StartPosition=FormStartPosition.CenterScreen;
   var work=Screen.FromPoint(Cursor.Position).WorkingArea;
   ClientSize=new Size(902,730);MinimumSize=new Size(760,575);AllowDrop=true;
   var head=new Panel{BackColor=Color.FromArgb(14,30,34)}; Put(this,head,0,0,902,66,top|lr);

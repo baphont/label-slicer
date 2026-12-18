@@ -1,14 +1,14 @@
 [繁體中文（台灣）](README.md) · **English (US)** · [日本語](README.ja-JP.md)
 
-<img src="assets/jc-work.svg" alt="JC.WORK" width="175">
+<img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WORK
+# Label Slicer｜JC.WAAKU
 
 Split PDF shipping sheets into individual labels on Windows.
 
 The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
 
-**[Download Label Slicer v1.4.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WORK](https://link.jc-factory.net/)
+**[Download Label Slicer v1.4.1 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
 Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **4 × 6 in (101.6 × 152.4 mm)**. The app runs on Windows 10 and 11 x64 without installation.
 
@@ -69,7 +69,7 @@ D520 speed and density controls require the matching Bluetooth driver and use it
 
 ## Local data
 
-The app processes files locally and has no order account, customer database, or automatic upload. The footer logo opens the JC.WORK website when clicked.
+The app processes files locally and has no order account, customer database, or automatic upload. The footer logo opens the JC.WAAKU website when clicked.
 
 Settings are stored under `%LOCALAPPDATA%\jc.work\LabelSlicer\`. The `paper.xml` file stores recent sizes, `layout.xml` stores the crop layout, and `artwork.xml` may contain the last image and printer name. Keep these files private. To reset a setting, close the app and move the corresponding file out of that folder.
 
@@ -95,4 +95,4 @@ The executable is unsigned. Check the download against the published SHA-256. A 
 
 Code and documentation use the [MIT license](LICENSE). The [app icon](assets/NOTICE.md) retains its brand rights. You can remove `assets/app.png` before building. This is an independent project. 交貨便, 7-ELEVEN, and printer names identify compatible formats and devices.
 
-[JC.WORK](https://link.jc-factory.net/)
+[JC.WAAKU](https://link.jc-factory.net/)

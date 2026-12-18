@@ -35,10 +35,10 @@ internal static class Tea {
  static Bitmap Mark(string name){
     using(var data=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
     using(var image=Image.FromStream(data)){
-        var output=new Bitmap(132,23);
+        var output=new Bitmap(132,20);
         using(var g=Graphics.FromImage(output)){
             g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            g.DrawImage(image,new Rectangle(0,0,132,23),0,0,image.Width,image.Height,GraphicsUnit.Pixel);
+            g.DrawImage(image,new Rectangle(0,0,132,20),0,0,image.Width,image.Height,GraphicsUnit.Pixel);
         }return output;
     }
  }
@@ -122,10 +122,10 @@ internal static class Tea {
     s.night=new Option{Name="teaDark",Text=Ui.Dark,Cursor=Cursors.Hand,AutoSize=false};
     s.day=new Option{Name="teaLight",Text=Ui.Light,Cursor=Cursors.Hand,AutoSize=false};
     s.night.SetBounds(10,0,68,height);s.day.SetBounds(82,0,68,height);
-    s.mark=new Button{Name="teaLink",Text="",AccessibleName="JC.WORK",Tag=Identity.Link,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand};
+    s.mark=new Button{Name="teaLink",Text="",AccessibleName="JC.WAAKU",Tag=Identity.Link,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand};
     s.mark.FlatAppearance.BorderSize=0;
     s.mark.SetBounds(width-156,2,146,height-4);s.mark.Anchor=AnchorStyles.Right|AnchorStyles.Top;
-    s.mark.Click+=(o,e)=>{try{Process.Start(new ProcessStartInfo(Identity.Link){UseShellExecute=true});}catch(Exception){MessageBox.Show(form,Ui.LinkError,"JC.WORK");}};
+    s.mark.Click+=(o,e)=>{try{Process.Start(new ProcessStartInfo(Identity.Link){UseShellExecute=true});}catch(Exception){MessageBox.Show(form,Ui.LinkError,"JC.WAAKU");}};
     bar.Controls.AddRange(new Control[]{s.day,s.night,s.mark});form.Controls.Add(bar);bar.BringToFront();
     s.day.CheckedChanged+=(o,e)=>{if(s.day.Checked)s.Change(true);};
     s.night.CheckedChanged+=(o,e)=>{if(s.night.Checked)s.Change(false);};

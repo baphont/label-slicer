@@ -1,14 +1,14 @@
 **繁體中文（台灣）** · [English (US)](README.en-US.md) · [日本語](README.ja-JP.md)
 
-<img src="assets/jc-work.svg" alt="JC.WORK" width="175">
+<img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# Label Slicer｜JC.WORK
+# Label Slicer｜JC.WAAKU
 
 Windows 標籤裁切工具
 
 啟動時會依系統的顯示語言選用繁體中文（台灣）、美式英文或日文，其他語言使用英文。
 
-**[下載 Label Slicer v1.4.0 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WORK](https://link.jc-factory.net/)
+**[下載 Label Slicer v1.4.1 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/LabelSlicer.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
 
 把多張服務單排在一起的 PDF 拆成自訂大小的標籤，預設 **4 × 6 吋 (101.6 × 152.4 mm)**。一次開啟多份檔案，逐張勾選、另存或列印。Windows 10 / 11 x64，免安裝。
 
@@ -65,7 +65,7 @@ D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅
 
 ## 本機資料
 
-標籤處理在本機完成，沒有訂單帳號、客戶資料庫或自動上傳功能。點選底部的 jc.work 才會在瀏覽器開啟品牌連結。設定獨立放在 `%LOCALAPPDATA%\jc.work\LabelSlicer\`。其中 `paper.xml` 記錄上次套用與最近紙張，`layout.xml` 記錄裁切範本，`artwork.xml` 可含上次載入的圖案和印表機名稱，請勿公開。關閉程式後可移走對應設定檔回復預設值。
+標籤處理在本機完成，沒有訂單帳號、客戶資料庫或自動上傳功能。點選底部的 JC.WAAKU 才會在瀏覽器開啟品牌連結。設定獨立放在 `%LOCALAPPDATA%\jc.work\LabelSlicer\`。其中 `paper.xml` 記錄上次套用與最近紙張，`layout.xml` 記錄裁切範本，`artwork.xml` 可含上次載入的圖案和印表機名稱，請勿公開。關閉程式後可移走對應設定檔回復預設值。
 
 ## 建置與測試
 
@@ -87,4 +87,4 @@ Get-FileHash .\out\LabelSlicer.exe -Algorithm SHA256
 
 程式碼及文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN 及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
 
-[JC.WORK](https://link.jc-factory.net/)
+[JC.WAAKU](https://link.jc-factory.net/)
