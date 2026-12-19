@@ -4,9 +4,7 @@
 
 # JCW-Label｜JC.WAAKU
 
-JCW-Label automatically crops each shipping label from a Taiwan 7-ELEVEN 交貨便 PDF. Open the file, select the labels you need and choose a printer. You can also click **Save PDF**.
-
-**Reprinting a few labels**　All labels start out selected. Click **None**, check just the ones you need, then check the preview and the count on the print button before printing.
+JCW-Label automatically crops individual shipping labels from Taiwan 7-ELEVEN 交貨便 PDFs. You can print the labels you select or save them as a new PDF.
 
 ## Download and start
 
@@ -56,6 +54,8 @@ Horizontal margins and gaps use the page width. Vertical values use the page hei
 2. Check the number of labels, crop boundaries, and clear space around barcodes. Detection uses geometry. It does not decode or verify shipping barcodes.
 3. **Save PDF** exports the checked items in list order as grayscale raster pages at up to 16 pixels per mm, capped at 4,096 pixels on the long side. Choose a new filename. When printing from a PDF reader, select actual size.
 4. For direct printing, install the driver and verify the paper, printer, and quantity. Checkmarks clear once the queue accepts the job. If the driver reports an error, check the queue before trying again.
+
+**Reprint selected labels**　All labels are checked when you open a PDF. Click **None**, select the labels to reprint and confirm the count before printing.
 
 ## Print Logo
 
