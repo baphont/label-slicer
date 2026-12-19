@@ -1,14 +1,14 @@
+# JCW-Label｜配送ラベルの自動切り抜きと印刷
+
+JCW-Label は台湾のセブン‐イレブン「交貨便」の PDF から配送ラベルを 1 枚ずつ自動で切り抜きます。必要な分を選んでラベルプリンターで印刷できます。ほかの用紙に合わせて行と列を指定したり、ロゴの大きさや位置を調整して印刷したりすることもできます。
+
 [繁體中文（台灣）](README.md) · [English (US)](README.en-US.md) · **日本語**
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# JCW-Label｜JC.WAAKU
-
-JCW-Label は台湾のセブン‐イレブン「交貨便」の PDF から配送ラベルを 1 枚ずつ自動で切り抜きます。必要なラベルだけを印刷したり、別の PDF に保存したりできます。
-
 ## ダウンロードと起動
 
-**[JCW-Label v1.4.4 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
+Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[ソースコードをダウンロード（ZIP）](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
 
 Windows 10／11 の 64 ビット版でインストールせずに使えます。直接印刷にはプリンタードライバーが必要です。初期設定は 4 × 6 インチ（101.6 × 152.4 mm）です。印刷前に実際の用紙サイズと合わせてください。
 

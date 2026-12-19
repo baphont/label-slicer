@@ -1,14 +1,14 @@
+# JCW-Label | Crop and print shipping labels
+
+JCW-Label automatically crops individual labels from Taiwan 7-ELEVEN 交貨便 shipping PDFs. You can print the selected labels on a label printer, set up a custom grid for other layouts, or arrange and print a logo.
+
 [繁體中文（台灣）](README.md) · **English (US)** · [日本語](README.ja-JP.md)
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# JCW-Label｜JC.WAAKU
-
-JCW-Label automatically crops individual shipping labels from Taiwan 7-ELEVEN 交貨便 PDFs. You can print the labels you select or save them as a new PDF.
-
 ## Download and start
 
-**[Download JCW-Label v1.4.4 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
+Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[Download source ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
 
 Run the EXE on Windows 10 or 11 x64 without installing it. Direct printing requires a printer driver. Check that the default 4 × 6 in (101.6 × 152.4 mm) matches the loaded stock.
 

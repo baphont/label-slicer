@@ -1,14 +1,14 @@
+# JCW-Label｜交貨便標籤自動裁切與列印
+
+JCW-Label 會把交貨便 PDF 裡的寄件單自動裁成單張標籤，勾選後就能用標籤機列印。其他版面的標籤可以自訂格線裁切，也能排版列印 LOGO。
+
 **繁體中文（台灣）** · [English (US)](README.en-US.md) · [日本語](README.ja-JP.md)
 
 <img src="assets/jc-work.svg" alt="JC.WAAKU" width="175">
 
-# JCW-Label｜JC.WAAKU
-
-JCW-Label 會自動裁切交貨便 PDF 裡的寄件單。勾選需要的標籤，就能直接列印或另存成 PDF。
-
 ## 下載與啟動
 
-**[下載 JCW-Label v1.4.4 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
+Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
 
 Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預設紙張為 4 × 6 吋（101.6 × 152.4 mm），第一次列印前請核對標籤機裡的紙張尺寸。
 
