@@ -4,13 +4,17 @@
 
 # JCW-Label｜JC.WAAKU
 
-Label cutting and printing for Windows
+JCW-Label automatically crops each shipping label from a Taiwan 7-ELEVEN 交貨便 PDF. Open the file, select the labels you need and choose a printer. You can also click **Save PDF**.
 
-The app follows your system display language. It supports Traditional Chinese (Taiwan), US English, and Japanese. Other languages default to English.
+**Reprinting a few labels**　All labels start out selected. Click **None**, check just the ones you need, then check the preview and the count on the print button before printing.
+
+## Download and start
 
 **[Download JCW-Label v1.4.2 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
-Open multiple PDFs, check each crop, then print selected labels or save them to a new PDF. The default paper size is **4 × 6 in (101.6 × 152.4 mm)**. The app runs on Windows 10 and 11 x64 without installation.
+Run the EXE on Windows 10 or 11 x64 without installing it. Direct printing requires a printer driver. Check that the default 4 × 6 in (101.6 × 152.4 mm) matches the loaded stock.
+
+At startup, the app uses your Windows display language. It supports Traditional Chinese, English and Japanese. Other languages default to English.
 
 ## Window controls
 
@@ -44,7 +48,7 @@ Click the **paper size** in the top bar, select a size on the left, and check th
 
 ![2 × 2 grid on the original sheet](docs/en-US/grid.png)
 
-For a 2 × 2 sheet with 5% outside margins and 10% gaps, enter 5 for all four margins and 10 for both gaps. Horizontal values use the page width, vertical values the height. Applying a grid selects all cells again, from left to right and top to bottom. **Uncheck blank cells on the last page.** Process different layouts separately. Landscape cells can be rotated clockwise.
+Horizontal margins and gaps use the page width. Vertical values use the page height. Applying a grid selects every cell again, from left to right and top to bottom. **Uncheck blank cells on the last page.** Process different layouts separately. You can rotate landscape labels clockwise.
 
 ## Preview and output
 
