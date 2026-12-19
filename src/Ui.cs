@@ -16,7 +16,12 @@ internal static class Ui {
         catch(CultureNotFoundException){return Resolve(CultureInfo.CurrentUICulture.Name);}
     }
     internal static readonly string Locale=Detect();
-    internal static readonly string FontName=Pick("Microsoft JhengHei UI","Segoe UI","Yu Gothic UI");
+    internal static readonly System.Drawing.Font InterfaceFont=ReadFont();
+    internal static readonly System.Drawing.FontFamily FontName=InterfaceFont.FontFamily;
+    static System.Drawing.Font ReadFont(){
+        using(var s=typeof(Ui).Assembly.GetManifestResourceStream("WAAKUFold-SemiBold.ttf"))
+            return BrandFont.Load(s,10);
+    }
     static string Pick(string zh,string en,string ja){
         return Locale=="zh-TW"?zh:Locale=="ja-JP"?ja:en;
     }

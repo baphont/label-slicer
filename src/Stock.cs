@@ -42,7 +42,7 @@ public sealed class Stock {
     public string ButtonTitle {get{return (Title.Length<=26?Title:InchText+" /\n"+MetricText)+" ▾";}}
     internal static void StyleButton(Button button){
         button.UseCompatibleTextRendering=true;
-        button.Font=new Font("Segoe UI",12,FontStyle.Regular,GraphicsUnit.Pixel);
+        button.Font=new Font(Ui.FontName,12,FontStyle.Regular,GraphicsUnit.Pixel);
         button.AccessibleName=Ui.PaperSize;
     }
     public string MetricText {get{return Num(Width)+" × "+Num(Height)+" mm";}}
@@ -161,7 +161,7 @@ sealed class StockEditor:WindowFrame {
         var n=Add(new NumericUpDown{AccessibleName=caption,Minimum=inches?0.197m:0m,Maximum=inches?19.685m:500m,
              DecimalPlaces=inches?3:1,Increment=inches?0.125m:1m,
              TextAlign=HorizontalAlignment.Center,BackColor=ink,ForeColor=ForeColor,BorderStyle=BorderStyle.FixedSingle,
-             Font=new Font("Segoe UI",13)},x,y+29,w,34);
+             Font=new Font(Ui.FontName,13)},x,y+29,w,34);
         n.Enter+=(o,e)=>n.Select(0,n.Text.Length);
         n.ValueChanged+=(o,e)=>RefreshStock();
         if(inches)n.TextChanged+=(o,e)=>{
@@ -184,7 +184,7 @@ sealed class StockEditor:WindowFrame {
         foreach(var p in Stock.Presets()){
             var preset=Act(p.InchText+"\n"+p.MetricText,22+i%3*130,53+i/3*48,124,()=>UseSize(p));
             preset.Tag=p.FilePart;preset.Height=44;preset.AccessibleName=p.Title;
-            preset.Font=new Font("Segoe UI",13,FontStyle.Regular,GraphicsUnit.Pixel);i++;
+            preset.Font=new Font(Ui.FontName,13,FontStyle.Regular,GraphicsUnit.Pixel);i++;
         }
         recent.DropDownStyle=ComboBoxStyle.DropDownList;recent.FlatStyle=FlatStyle.Flat;recent.BackColor=ink;recent.ForeColor=ForeColor;
         recent.DropDownWidth=510;recent.DrawMode=DrawMode.OwnerDrawFixed;recent.ItemHeight=24;

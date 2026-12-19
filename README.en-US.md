@@ -8,11 +8,15 @@ JCW-Label automatically crops individual shipping labels from Taiwan 7-ELEVEN 浜
 
 ## Download and start
 
-**[Download JCW-Label v1.4.2 路 Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** 路 [SHA-256](downloads/SHA256SUMS.txt) 路 [JC.WAAKU](https://link.jc-factory.net/)
+**[Download JCW-Label v1.4.4 路 Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** 路 [SHA-256](downloads/SHA256SUMS.txt) 路 [JC.WAAKU](https://link.jc-factory.net/)
 
 Run the EXE on Windows 10 or 11 x64 without installing it. Direct printing requires a printer driver. Check that the default 4 脳 6 in (101.6 脳 152.4 mm) matches the loaded stock.
 
 At startup, the app uses your Windows display language. It supports Traditional Chinese, English and Japanese. Other languages default to English.
+
+## Interface font
+
+[WAAKU Fold](fonts/README.md) SemiBold 600 is bundled with the app. It works offline without a separate font installation. Keep the copyright notice and [SIL OFL 1.1 license](fonts/OFL.txt) with the font when redistributing it.
 
 ## Window controls
 

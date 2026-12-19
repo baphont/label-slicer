@@ -8,11 +8,15 @@ JCW-Label は台湾のセブン‐イレブン「交貨便」の PDF から配�
 
 ## ダウンロードと起動
 
-**[JCW-Label v1.4.2 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
+**[JCW-Label v1.4.4 をダウンロード · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)** · [SHA-256](downloads/SHA256SUMS.txt) · [JC.WAAKU](https://link.jc-factory.net/)
 
 Windows 10／11 の 64 ビット版でインストールせずに使えます。直接印刷にはプリンタードライバーが必要です。初期設定は 4 × 6 インチ（101.6 × 152.4 mm）です。印刷前に実際の用紙サイズと合わせてください。
 
 起動時に Windows の表示言語に合わせて、日本語、繁体字中国語、英語のいずれかで表示します。その他の言語では英語になります。
+
+## 画面のフォント
+
+[WAAKU Fold](fonts/README.md) SemiBold 600 を同梱しています。フォントのインストールや起動時のダウンロードは不要です。フォントを再配布する際は著作権表示と [SIL OFL 1.1](fonts/OFL.txt) のライセンス文書を同梱してください。
 
 ## ウィンドウの操作
 

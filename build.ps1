@@ -7,7 +7,7 @@ $wm=Join-Path $env:WINDIR 'System32/WinMetadata'
 $refs=@('/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Core.dll','/r:System.IO.Compression.dll',"/r:$fw/System.Runtime.dll","/r:$fw/System.Runtime.WindowsRuntime.dll","/r:$fw/System.Runtime.InteropServices.WindowsRuntime.dll","/r:$wm/Windows.Foundation.winmd","/r:$wm/Windows.Data.winmd","/r:$wm/Windows.Storage.winmd","/r:$wm/Windows.Graphics.winmd","/r:$wm/Windows.UI.winmd");
 $extra=@("/r:$fw/WPF/WindowsBase.dll","/r:$fw/WPF/ReachFramework.dll","/r:$fw/WPF/System.Printing.dll","/r:System.Xml.dll");
 
-$files=@('src\Ui.cs','src\Main.cs','src\Artwork.cs','src\PrintSpeed.cs','src\Identity.cs','src\Layout.cs','src\Stock.cs','src\Tea.cs','src\WindowFrame.cs')
+$files=@('src\BrandFont.cs','src\Ui.cs','src\Main.cs','src\Artwork.cs','src\PrintSpeed.cs','src\Identity.cs','src\Layout.cs','src\Stock.cs','src\Tea.cs','src\WindowFrame.cs')
 New-Item -ItemType Directory -Path 'out' -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
 $brand=Join-Path $PSScriptRoot 'assets/app.png'
@@ -40,7 +40,7 @@ try {
 $iconFlag=@('/win32icon:out\tag.ico')
 }
 
-$flags=@('/resource:assets\light.png,light.png','/resource:assets\dark.png,dark.png','/nologo','/codepage:65001','/utf8output','/platform:x64','/optimize+') + $iconFlag
+$flags=@('/resource:fonts\WAAKUFold-SemiBold.ttf,WAAKUFold-SemiBold.ttf','/resource:fonts\OFL.txt,OFL.txt','/resource:assets\light.png,light.png','/resource:assets\dark.png,dark.png','/nologo','/codepage:65001','/utf8output','/platform:x64','/optimize+') + $iconFlag
 & "$fw/csc.exe" @flags /target:winexe /out:out\JCW-Label.exe @refs @extra @files
 if ($LASTEXITCODE) {throw "App build failed"}
 if ($Test) {

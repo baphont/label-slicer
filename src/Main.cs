@@ -365,7 +365,7 @@ class LabelsForm:WindowFrame {
   var head=new Panel{BackColor=Color.FromArgb(14,30,34)}; Put(this,head,0,0,902,66,top|lr);
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   head.Paint+=(s,e)=>Identity.Paint(e.Graphics,18,14,38);
-  Caption(head,new Label(),"JCW-Label",68,0,158,66,new Font("Segoe UI",16,FontStyle.Bold),dark,top);
+  Caption(head,new Label(),"JCW-Label",68,0,158,66,new Font(Ui.FontName,16,FontStyle.Bold),dark,top);
   Btn(head,sizeButton,stock.ButtonTitle,373,14,202,38,Color.FromArgb(23,62,64),teal,top);
   Stock.StyleButton(sizeButton);
   sizeButton.Click+=(s,e)=>{

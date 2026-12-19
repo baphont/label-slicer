@@ -311,7 +311,7 @@ class LogoForm:WindowFrame {
   side.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom;
   var main=Put(this,new Panel{BackColor=bg},348,0,542,690);
   main.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Right;
-  Txt(side,"LOGO",20,10,84,40).Font=new Font("Segoe UI",14,FontStyle.Bold);
+  Txt(side,"LOGO",20,10,84,40).Font=new Font(Ui.FontName,14,FontStyle.Bold);
   Button paperButton=null;
   paperButton=Btn(side,Paper.ButtonTitle,105,10,207,38,()=>{
    using(var editor=new StockEditor(Paper,null,model,canvas.Mono)){

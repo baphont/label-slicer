@@ -292,6 +292,7 @@ class Tests {
             Check(Artwork.Load(xml).AutoFill && Artwork.Load(xml).Angle==31,"artwork persists separately");
             using(var window=new LabelsForm(new string[0])){
                 Check(Application.ProductName=="JCW-Label" && Application.CompanyName=="JC.WAAKU","Windows product identity");
+                Check(window.Font.FontFamily.GetName(1033)=="WAAKU Fold SemiBold" || window.Font.FontFamily.GetName(1033)=="WAAKU Fold","embedded WAAKU Fold");
                 Check(window.Text=="JCW-Label｜JC.WAAKU" && window.Icon!=null,"window branding");
                 var bar=window.Controls["teaBar"];var link=(Button)bar.Controls["teaLink"];
                 Check((string)link.Tag=="https://link.jc-factory.net/" && link.Text=="" && link.AccessibleName=="JC.WAAKU","footer URL and credit");

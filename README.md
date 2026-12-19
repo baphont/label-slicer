@@ -8,11 +8,15 @@ JCW-Label 會自動裁切交貨便 PDF 裡的寄件單。勾選需要的標籤�
 
 ## 下載與啟動
 
-**[下載 JCW-Label v1.4.2 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
+**[下載 JCW-Label v1.4.4 · Windows x64](https://github.com/baphont/label-slicer/raw/refs/heads/main/downloads/JCW-Label.exe)**　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[JC.WAAKU](https://link.jc-factory.net/)
 
 Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預設紙張為 4 × 6 吋（101.6 × 152.4 mm），第一次列印前請核對標籤機裡的紙張尺寸。
 
 介面會在啟動時跟隨 Windows 顯示語言。支援繁體中文、英文和日文，其他語言顯示英文。
+
+## 介面字型
+
+內建 [WAAKU Fold 方折體](fonts/README.md) SemiBold 600，免安裝，啟動時不需連網下載字型。字型採 [SIL OFL 1.1](fonts/OFL.txt) 授權，散布時請保留版權與授權文件。
 
 ## 無標題列介面
 
@@ -91,6 +95,6 @@ Get-FileHash .\out\JCW-Label.exe -Algorithm SHA256
 
 ## 授權
 
-程式碼及文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN 及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
+程式碼及說明文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN 及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
 
 [JC.WAAKU](https://link.jc-factory.net/)
