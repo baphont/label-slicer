@@ -71,7 +71,11 @@ public sealed class Stock {
         float w=src.Width*k,h=src.Height*k;
         return new RectangleF(r.X+(r.Width-w)/2,r.Y+(r.Height-h)/2,w,h);
     }
+    internal bool UseDots(Slip slip){
+        return slip.FamilyDots!=null && Width==101.6m && Height==152.4m && Margin==0;
+    }
     internal Bitmap Render(Slip slip){
+        if(UseDots(slip))return Slip.Open(slip.FamilyDots);
         var px=Pixels;
         using(var src=slip.Image()){
             if(slip.Finished){

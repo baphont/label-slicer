@@ -124,6 +124,7 @@ class Tests {
     }
     [STAThread] static int Main(){
         try{
+            EmbeddedQr.Register();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-"+Guid.NewGuid().ToString("N").Substring(0,8));
@@ -167,6 +168,8 @@ class Tests {
                 var hits=Enumerable.Range(0,200).Where(x=>im.GetPixel(x,1100).G<100).ToArray();
                 Check(hits.Length>0 && hits[0]>25 && hits[0]<80,"dashed cut kept outside");
             }
+            Check(slips.All(s=>s.FamilyDots==null),"center-code labels unchanged");
+            FamilyTests.Run(dir,slips[0],Check);
             var subset=new List<Slip>{slips[1],slips[6]};
             Output.Save(output,subset);
             string pdf=Encoding.ASCII.GetString(File.ReadAllBytes(output));

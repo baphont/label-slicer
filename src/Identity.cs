@@ -10,8 +10,8 @@ using System.Reflection;
 [assembly: AssemblyProduct("JCW-Label")]
 [assembly: AssemblyCompany("JC.WAAKU")]
 [assembly: AssemblyCopyright("Copyright 2026 JC.WAAKU")]
-[assembly: AssemblyVersion("1.4.4.0")]
-[assembly: AssemblyFileVersion("1.4.4.0")]
+[assembly: AssemblyVersion("1.4.5.0")]
+[assembly: AssemblyFileVersion("1.4.5.0")]
 internal static class Identity {
     internal static string TestHome = null;
     public const string Link="https://link.jc-factory.net/";

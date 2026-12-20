@@ -1,6 +1,6 @@
-# JCW-Label｜交貨便標籤自動裁切與列印
+# JCW-Label｜交貨便與全家標籤自動裁切與列印
 
-JCW-Label 會把交貨便 PDF 裡的寄件單自動裁成單張標籤，勾選後就能用標籤機列印。其他版面的標籤可以自訂格線裁切，也能排版列印 LOGO。
+JCW-Label 會把交貨便和全家的寄件單 PDF 自動裁成單張標籤，勾選後就能用標籤機列印。全家標籤有足夠空間且符合版型時，程式會放大右上角的 QR 碼。其他版面的標籤可以自訂格線裁切，也能排版列印 LOGO。
 
 **繁體中文（台灣）** · [English (US)](README.en-US.md) · [日本語](README.ja-JP.md)
 
@@ -8,7 +8,7 @@ JCW-Label 會把交貨便 PDF 裡的寄件單自動裁成單張標籤，勾選�
 
 ## 下載與啟動
 
-Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+Windows x64 · v1.4.5　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.5/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
 
 Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預設紙張為 4 × 6 吋（101.6 × 152.4 mm），第一次列印前請核對標籤機裡的紙張尺寸。
 
@@ -44,9 +44,12 @@ Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預�
 
 | 原稿 | 選「裁切範本」 | 操作 |
 | --- | --- | --- |
-| 交貨便服務單 | 交貨便 · 自動偵測虛線 | 辨識外框、碼區特徵和裁切間距。遇到疑似截斷的單據會停下。 |
+| 交貨便服務單 | 自動裁切 · 交貨便／全家 | 辨識外框、碼區特徵和裁切間距。遇到疑似截斷的單據會停下。 |
+| 全家寄件單 | 自動裁切 · 交貨便／全家 | 依外框分張。符合版型時，標題和提示會移到左側，右上角的 QR 碼會放大。 |
 | 一頁一張的 PDF | 整頁 | 依比例置中，可裁掉四周多餘白邊。 |
 | 其他規則排列的標籤 | 格線 | 每邊 1–6 格，指定各邊留白、欄間距與列間距。先看第一頁的分割線再套用。 |
+
+**全家標籤**　使用 4 × 6 吋紙張，四邊留白設為 0 mm。符合版型時，程式會在紙邊留約 3 mm，將 49 × 49 格的 QR 碼放大到約 36.8 mm。203 dpi 且能整張列印時，每格對應 6 個印點。下方條碼留在原本的區域。文字佔用放大空間、無法確認版型、碼值比對失敗或使用其他紙張設定時，保留原裁切圖。請先試印並確認能掃描，尚未進行門市刷讀驗收。
 
 ![自訂 2 × 2 範本，畫面顯示原稿四個分割區](docs/grid.png)
 
@@ -55,7 +58,7 @@ Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預�
 ## 預覽與輸出
 
 1. 拖入 PDF。點選清單預覽，按空白鍵切換勾選。「原色預覽」只會改變螢幕顯示。
-2. 核對張數、裁切範圍和條碼周圍的留白。偵測採幾何判斷，不會解碼或驗證物流條碼。
+2. 核對張數、裁切範圍和條碼周圍的留白。全家 QR 碼會在本機比對放大前後的內容。程式不會查詢物流系統或確認單據是否有效。
 3. 「另存 PDF」依清單順序輸出灰階點陣 PDF，依紙張產生頁面，每毫米最多 16 像素、長邊上限 4096 像素。若檔名已存在，請換一個檔名。用其他 PDF 閱讀器列印時選實際大小。
 4. 要直接列印，請先裝好驅動、選定相符紙張，核對印表機與張數再送印。成功交給佇列後會清除勾選。驅動回報錯誤時先檢查佇列，避免重印。
 
@@ -79,7 +82,7 @@ D520 的速度和濃度選項只適用於相符的藍牙驅動，預設跟隨驅
 
 ## 建置與測試
 
-在 64 位元 Windows 上使用 Windows PowerShell 5.1 或 PowerShell 7。需要 .NET Framework 4.8 及 Windows 內建的 PDF 和列印元件。程式不依賴 NuGet 或外部 PDF 套件。
+在 64 位元 Windows 上使用 Windows PowerShell 5.1 或 PowerShell 7。需要 .NET Framework 4.8 及 Windows 內建的 PDF 和列印元件。首次建置會從 NuGet 下載 ZXing.Net 0.16.11，核對 SHA-256 後內嵌到 EXE，執行時可離線讀碼。[ZXing.Net 授權](ZXing-LICENSE.txt) 採 Apache 2.0。
 
 ```powershell
 .\build.ps1 -Test
@@ -95,6 +98,6 @@ Get-FileHash .\out\JCW-Label.exe -Algorithm SHA256
 
 ## 授權
 
-程式碼及說明文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN 及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
+程式碼及說明文件採 [MIT](LICENSE)。[應用程式圖示](assets/NOTICE.md) 保留品牌權利，可移除 `assets/app.png` 後自行建置。交貨便、7-ELEVEN、全家及印表機名稱僅供辨識相容格式與裝置，本工具為獨立開發。
 
 [JC.WAAKU](https://link.jc-factory.net/)

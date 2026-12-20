@@ -119,7 +119,7 @@ internal static class Ui {
     internal static readonly string TemplateTitle=Pick("裁切範本｜JC.WAAKU","Crop Layout｜JC.WAAKU","切り抜き設定｜JC.WAAKU");
     internal static readonly string Preview=Pick("預覽","Preview","プレビュー");
     internal static readonly string Template=Pick("裁切範本","Crop layout","切り抜き設定");
-    internal static readonly string AutoMode=Pick("交貨便  ·  自動偵測虛線","7-ELEVEN · Detect dashed lines","交貨便 · 破線を自動検出");
+    internal static readonly string AutoMode=Pick("自動裁切 · 交貨便／全家","Auto · 7-ELEVEN / FamilyMart","自動 · 交貨便／ファミリーマート");
     internal static readonly string WholeMode=Pick("整頁  ·  一頁一張","Full page · One label per page","ページ全体 · 1 ページに 1 枚");
     internal static readonly string GridMode=Pick("格線  ·  自訂欄列","Grid · Custom rows and columns","グリッド · 行と列を指定");
     internal static readonly string Columns=Pick("欄數","Columns","列数");
@@ -146,12 +146,12 @@ internal static class Ui {
     internal static readonly string MissingPage=Pick("找不到指定的 PDF 頁面。","The PDF page was not found.","指定した PDF ページが見つかりません。");
     internal static readonly string InvalidPage=Pick("PDF 頁面大小無效。","Invalid PDF page size.","PDF のページサイズが無効です。");
     internal static readonly string BadRatio=Pick("PDF 頁面比例無法顯示。","Cannot display this PDF aspect ratio.","この PDF の縦横比では表示できません。");
-    internal static readonly string NoBorder=Pick("找不到完整交貨便外框與 QR 碼，請確認原始 PDF 版面。","No complete 7-ELEVEN label border and QR code found. Check the PDF layout.","交貨便の外枠と QR コードを検出できません。PDF のレイアウトをご確認ください。");
+    internal static readonly string NoBorder=Pick("找不到完整的標籤外框與碼區，請確認原始 PDF 版面。","No complete label border and code area found. Check the PDF layout.","配送ラベルの外枠とコードを検出できません。PDF のレイアウトをご確認ください。");
     internal static readonly string Truncated=Pick("有疑似被截斷的標籤，請重新儲存完整 PDF。","A label looks cut off. Save the complete PDF again.","ラベルが一部欠けています。PDF 全体を保存し直してください。");
     internal static readonly string BadPage=Pick("不支援此頁面比例。","Unsupported page aspect ratio.","このページの縦横比には対応していません。");
     internal static readonly string FilePage=Pick("，第 ",", page ","、第 ");
     internal static readonly string FileReason=Pick(" 頁：",": "," ページ：");
-    internal static readonly string NoLabels=Pick("沒有可列印的交貨便標籤。","No printable 7-ELEVEN labels found.","印刷できる交貨便ラベルがありません。");
+    internal static readonly string NoLabels=Pick("沒有可列印的寄件標籤。","No printable shipping labels found.","印刷できる配送ラベルがありません。");
     internal static readonly string CheckFirst=Pick("請先勾選標籤。","Select at least one label.","ラベルを選択してください。");
 
     internal static readonly string SelectInstalled=Pick("請先選擇已安裝的印表機。","Select an installed printer.","インストール済みのプリンターを選択してください。");
@@ -172,7 +172,7 @@ internal static class Ui {
     internal static readonly string Previous=Pick("上一張","Prev","前へ");
     internal static readonly string Next=Pick("下一張","Next","次へ");
     internal static readonly string PreviewLabel=Pick("逐張預覽","Label preview","ラベルプレビュー");
-    internal static readonly string DropPdf=Pick("拖入 PDF 開始預覽\n\n交貨便可自動裁切，其他版面請選「裁切範本」。","Drop a PDF to preview\n\n7-ELEVEN labels are cropped automatically. For other formats, open Crop layout.","PDF をドロップしてプレビュー\n\n交貨便は自動で切り抜きます。その他の原稿は切り抜き設定で調整してください。");
+    internal static readonly string DropPdf=Pick("拖入 PDF 開始預覽\n\n交貨便和全家寄件單可自動裁切，其他版面請選「裁切範本」。","Drop a PDF to preview\n\n7-ELEVEN and FamilyMart labels are cropped automatically. For other formats, open Crop layout.","PDF をドロップしてプレビュー\n\n交貨便とファミリーマートの配送ラベルは自動で切り抜きます。その他の原稿は切り抜き設定で調整してください。");
     internal static readonly string SafePrint=Pick("開啟檔案只會預覽。按「列印」才會送到上方選定的印表機。","Opening a file only shows a preview. Click Print to send it to the selected printer.","ファイルを開くとプレビューが表示されます。印刷を押すと選択したプリンターへ送信します。");
     internal static readonly string SelectPdf=Pick("選擇標籤 PDF","Select label PDF","ラベル PDF を選択");
     internal static readonly string PdfFilter=Pick("PDF 服務單|*.pdf","Label PDF|*.pdf","ラベル PDF|*.pdf");
@@ -184,7 +184,7 @@ internal static class Ui {
     internal static readonly string PrintChecked=Pick("列印勾選的 ","Print ","印刷 ");
     internal static readonly string SourcePage=Pick("　原稿第 "," · Page ","　原稿 ");
     internal static readonly string Failed=Pick("未完成，請檢查訊息。","Action failed. See message for details.","処理が完了しませんでした。メッセージをご確認ください。");
-    internal static readonly string Shipping=Pick("交貨便標籤","Shipping labels","配送ラベル");
+    internal static readonly string Shipping=Pick("寄件標籤","Shipping labels","配送ラベル");
     internal static readonly string PdfOnly=Pick("請選擇 PDF 檔案。","Select a PDF file.","PDF ファイルを選択してください。");
     internal static readonly string LoadingLabels=Pick("正在讀取服務單…","Reading labels…","ラベルを読み込み中…");
     internal static readonly string Scanning=Pick("正在逐頁辨識虛線及單據外框…","Detecting dashed lines and label borders…","破線とラベルの外枠を検出中…");

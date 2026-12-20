@@ -1,6 +1,6 @@
 # JCW-Label | Crop and print shipping labels
 
-JCW-Label automatically crops individual labels from Taiwan 7-ELEVEN 交貨便 shipping PDFs. You can print the selected labels on a label printer, set up a custom grid for other layouts, or arrange and print a logo.
+JCW-Label automatically crops individual labels from Taiwan 7-ELEVEN 交貨便 and FamilyMart shipping PDFs. On supported FamilyMart labels, it enlarges the QR code in the upper right when there is enough space. You can print the selected labels on a label printer, set up a custom grid for other layouts, or arrange and print a logo.
 
 [繁體中文（台灣）](README.md) · **English (US)** · [日本語](README.ja-JP.md)
 
@@ -8,7 +8,7 @@ JCW-Label automatically crops individual labels from Taiwan 7-ELEVEN 交貨便 s
 
 ## Download and start
 
-Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[Download source ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+Windows x64 · v1.4.5　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.5/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[Download source ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
 
 Run the EXE on Windows 10 or 11 x64 without installing it. Direct printing requires a printer driver. Check that the default 4 × 6 in (101.6 × 152.4 mm) matches the loaded stock.
 
@@ -45,8 +45,11 @@ Click the **paper size** in the top bar, select a size on the left, and check th
 | Source | Mode | Behavior |
 | --- | --- | --- |
 | Taiwan 7-ELEVEN 交貨便 shipping sheets | Auto | Looks for dashed borders, code areas, and spacing. Stops if a label appears cut off. |
+| Taiwan FamilyMart shipping sheets | Auto | Separates labels by their borders. On supported layouts the heading and note move left and the QR code in the upper right is enlarged. |
 | One label per page | Full page | Centers the page and can trim excess white space. |
 | Other regularly spaced labels | Grid | Choose 1–6 rows and columns, outside margins, and gaps. Check the first-page guides before applying. |
+
+**FamilyMart labels**　Select 4 × 6 in paper with a 0 mm margin. On supported layouts the app leaves about 3 mm at the edges and enlarges a 49 × 49 QR code to about 36.8 mm. At 203 dpi with the full sheet printable, each module spans six dots. The lower barcode stays in its own area. If text is in the way, the layout is uncertain, the QR comparison fails or paper settings differ, the original crop is used. Test a print before use. Scanning at a store has not been verified.
 
 ![2 × 2 grid on the original sheet](docs/en-US/grid.png)
 
@@ -55,7 +58,7 @@ Horizontal margins and gaps use the page width. Vertical values use the page hei
 ## Preview and output
 
 1. Drop PDFs into the app. Select a row to preview it and press Space to toggle the checkbox. **Original** affects only the screen preview.
-2. Check the number of labels, crop boundaries, and clear space around barcodes. Detection uses geometry. It does not decode or verify shipping barcodes.
+2. Check the number of labels, crop boundaries, and clear space around barcodes. FamilyMart QR data is compared locally before and after enlargement. The app does not check shipment validity with the carrier.
 3. **Save PDF** exports the checked items in list order as grayscale raster pages at up to 16 pixels per mm, capped at 4,096 pixels on the long side. Choose a new filename. When printing from a PDF reader, select actual size.
 4. For direct printing, install the driver and verify the paper, printer, and quantity. Checkmarks clear once the queue accepts the job. If the driver reports an error, check the queue before trying again.
 
@@ -83,7 +86,7 @@ Settings are stored under `%LOCALAPPDATA%\jc.work\LabelSlicer\`. The `paper.xml`
 
 ## Build and test
 
-Use Windows PowerShell 5.1 or PowerShell 7 on 64-bit Windows with .NET Framework 4.8 and the built-in Windows PDF and printing components. No external PDF library or NuGet package is required.
+Use Windows PowerShell 5.1 or PowerShell 7 on 64-bit Windows with .NET Framework 4.8 and the built-in Windows PDF and printing components. The first build downloads ZXing.Net 0.16.11 from NuGet, checks its SHA-256 and embeds it in the EXE for offline use. See the [Apache 2.0 license](ZXing-LICENSE.txt).
 
 ```powershell
 .\build.ps1 -Test
@@ -101,6 +104,6 @@ The executable is unsigned. Check the download against the published SHA-256. A 
 
 ## License
 
-Code and documentation use the [MIT license](LICENSE). The [app icon](assets/NOTICE.md) retains its brand rights. You can remove `assets/app.png` before building. This is an independent project. 交貨便, 7-ELEVEN, and printer names identify compatible formats and devices.
+Code and documentation use the [MIT license](LICENSE). The [app icon](assets/NOTICE.md) retains its brand rights. You can remove `assets/app.png` before building. This is an independent project. 交貨便, 7-ELEVEN, FamilyMart, and printer names identify compatible formats and devices.
 
 [JC.WAAKU](https://link.jc-factory.net/)

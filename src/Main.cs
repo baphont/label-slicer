@@ -16,9 +16,10 @@ using Windows.Storage;
 using Windows.Storage.Streams;
 
 class Slip {
- public string FileName; public int Page,No,Cell; public bool FixedDirection,Finished,FullBleed; public Size EdgePixels; public byte[] Png;
+ public string FileName; public int Page,No,Cell; public bool FixedDirection,Finished,FullBleed; public Size EdgePixels; public byte[] Png,FamilyDots;
  public override string ToString(){return string.Format(Ui.LabelNumber,No,Page)+(Cell==0?"":Ui.Cell+Cell);}
- public Bitmap Image(){using(var m=new MemoryStream(Png))using(var b=new Bitmap(m))return new Bitmap(b);}
+ public Bitmap Image(){return Open(Png);}
+ public static Bitmap Open(byte[] png){using(var m=new MemoryStream(png))using(var b=new Bitmap(m))return new Bitmap(b);}
 }
 class Reader {
  static void Await(Windows.Foundation.IAsyncInfo op){int n=0;while(op.Status==Windows.Foundation.AsyncStatus.Started){if(++n>6000){op.Cancel();throw new TimeoutException(Ui.Timeout);} System.Threading.Thread.Sleep(10);}if(op.Status==Windows.Foundation.AsyncStatus.Error)throw op.ErrorCode; if(op.Status==Windows.Foundation.AsyncStatus.Canceled)throw new OperationCanceledException();}
@@ -87,11 +88,11 @@ class Reader {
   int hit=0;for(int y=top;y<=bottom;y++)for(int d=-3;d<=3;d++)if(Dark(x+d,y)){hit++;break;}
   return hit>=(bottom-top+1)*.96;
  }
- bool HasCode(Rectangle a){
+ bool HasCode(Rectangle a,bool right=false){
   int hits=0;
   for(int y=a.Top+a.Height/10;y<a.Top+a.Height*38/100;y+=3){
    int n=0;bool prev=false;
-   for(int x=a.Left+a.Width/4;x<a.Left+a.Width*3/4;x++){
+   for(int x=a.Left+(right?a.Width*66/100:a.Width/4);x<a.Left+(right?a.Width*99/100:a.Width*3/4);x++){
     bool ink=Dark(x,y);if(ink!=prev)n++;prev=ink;
    }if(n>=12)hits++;
   }return hits>=Math.Max(3,a.Height/40);
@@ -118,12 +119,13 @@ class Reader {
    if(found.Any(b=>Math.Abs(b.Top-top.y)<10 && Math.Abs(b.Left-top.x)<10))continue;
    foreach(var bottom in bars){
     int dy=bottom.y-top.y;
-    if(dy<1.32*top.Width)continue;if(dy>1.66*top.Width)break;
+    if(dy<1.32*top.Width)continue;if(dy>1.78*top.Width)break;
     if(Math.Abs(bottom.x-top.x)>5||Math.Abs(bottom.r-top.r)>5)continue;
     if(!VLine(top.x,top.y,bottom.y)||!VLine(top.r,top.y,bottom.y))continue;
     var box=Rectangle.FromLTRB(Math.Min(top.x,bottom.x),top.y,Math.Max(top.r,bottom.r)+1,bottom.y+1);
     while(Dark(box.Left+box.Width/2,box.Bottom)&&box.Bottom<h)box.Height++;
-    if(!HasCode(box))continue;
+    if(!((dy<=1.66*top.Width && HasCode(box)) ||
+         (dy>=1.40*top.Width && HasCode(box,true))))continue;
     if(!found.Any(b=>b.IntersectsWith(box)))found.Add(box);
     break;
    }
@@ -136,7 +138,7 @@ class Reader {
   foreach(var t in bars){
    if(t.Width<w*.25||found.Any(b=>b.Contains(t.x+t.Width/2,t.y)))continue;
    var test=new Rectangle(t.x,t.y,t.Width,(int)(t.Width*1.48));
-   if(HasCode(test)&&VLine(t.x,t.y,Math.Min(h-1,t.y+t.Width/2)))throw new InvalidDataException(Ui.Truncated);
+   if((HasCode(test)||HasCode(test,true))&&VLine(t.x,t.y,Math.Min(h-1,t.y+t.Width/2)))throw new InvalidDataException(Ui.Truncated);
   }
   return found.OrderBy(r=>r.Top/Math.Max(1,found.Count>0?found[0].Height/2:1)).ThenBy(r=>r.Left).ToList();
  }
@@ -144,7 +146,7 @@ class Reader {
   g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;
   g.DrawImage(im,dest,new RectangleF(0,0,im.Width,im.Height),GraphicsUnit.Pixel);
  }
- byte[] Crop(Bitmap page,Rectangle b){
+ byte[] Crop(Bitmap page,Rectangle b,out byte[] dots){
   int dx=Math.Max(Dash(b,true,-1),Dash(b,true,1)),dy=Math.Max(Dash(b,false,-1),Dash(b,false,1));
   // Use the space inside the dashed cuts. Leave the QR square and center any extra white space.
   double padX=dx>0?dx:b.Width*.037, padY=dy>0?dy:b.Width*.037;
@@ -158,6 +160,7 @@ class Reader {
    using(var g=Graphics.FromImage(dest)){g.Clear(Color.White);g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;
      var area=new RectangleF((float)r.X*page.Width/w,(float)r.Y*page.Height/h,(float)r.Width*page.Width/w,(float)r.Height*page.Height/h);
      g.DrawImage(page,new RectangleF((1600-rw)/2,(2400-rh)/2,rw,rh),area,GraphicsUnit.Pixel);}
+   dots=HasCode(b,true)?FamilyLabel.TryLayout(dest):null;
    using(var mem=new MemoryStream()){dest.Save(mem,ImageFormat.Png);return mem.ToArray();}
   }
  }
@@ -185,7 +188,9 @@ class Reader {
      using(var im=Render(page,1680)){
       var boxes=reader.Scan(im);if(boxes.Count==0)continue;
       using(var full=Render(page,Math.Min(Math.Min(4100,(int)(5800.0*page.Size.Width/page.Size.Height)),(int)(1680*1500.0/boxes.Min(b=>b.Width)))))foreach(var b in boxes){
-       result.Add(new Slip{FileName=Path.GetFileName(name),No=result.Count+1,Page=(int)n+1,Png=reader.Crop(full,b)});
+       byte[] dots;
+       var original=reader.Crop(full,b,out dots);
+       result.Add(new Slip{FileName=Path.GetFileName(name),No=result.Count+1,Page=(int)n+1,Png=original,FamilyDots=dots});
       }
      }
     }}catch(Exception e){throw new InvalidDataException(Path.GetFileName(name)+Ui.FilePage+(n+1)+Ui.FileReason+e.Message);}
@@ -208,6 +213,21 @@ class Output {
   return new RectangleF((width-dw)*.5f-printable.X,(height-dh)*.5f-printable.Y,dw,dh);
  }
  internal static void DrawPage(Graphics g,Slip slip,Stock stock,Size page,RectangleF printable){
+  if(stock.UseDots(slip) && page==new Size(400,600) &&
+     Math.Abs(g.DpiX-203)<.25f && Math.Abs(g.DpiY-203)<.25f &&
+     Math.Abs(printable.X)<.1f && Math.Abs(printable.Y)<.1f &&
+     Math.Abs(printable.Width-400)<.1f && Math.Abs(printable.Height-600)<.1f){
+   var state=g.Save();
+   try{
+    using(var image=stock.Render(slip)){
+     g.PageUnit=GraphicsUnit.Pixel;
+     g.InterpolationMode=InterpolationMode.NearestNeighbor;
+     g.PixelOffsetMode=PixelOffsetMode.Half;
+     g.DrawImage(image,new Rectangle(Point.Empty,image.Size),0,0,image.Width,image.Height,GraphicsUnit.Pixel);
+    }
+   }finally{g.Restore(state);}
+   return;
+  }
   bool full=slip.Finished && slip.FullBleed;
   using(var im=full?slip.Image():stock.Render(slip)){
    var target=PrintTarget(slip,im.Size,page,printable);
@@ -270,7 +290,7 @@ class Output {
  }
  public static void Save(string path,List<Slip> slips){Save(path,slips,new Stock());}
  public static void Save(string path,List<Slip> slips,Stock stock){
-  var px=stock.Pixels;
+  stock.Validate();
   string w=Stock.Points(stock.Width),h=Stock.Points(stock.Height);
   if(slips.Count==0)throw new InvalidOperationException(Ui.NothingSelected);
   if(File.Exists(path))throw new IOException(Ui.FileExists);
@@ -286,6 +306,7 @@ class Output {
      start();Text(s,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+w+" "+h+"] /Resources << /XObject << /Label "+(5+i*3)+" 0 R >> >> /Contents "+(4+i*3)+" 0 R >>\nendobj\n");
      string op="q "+w+" 0 0 "+h+" 0 0 cm /Label Do Q\n";
      start();Text(s,"<< /Length "+op.Length+" >>\nstream\n"+op+"endstream\nendobj\n");
+     var px=stock.UseDots(slips[i])?FamilyLabel.Canvas:stock.Pixels;
      byte[] data=Compressed(slips[i],stock);
      start();Text(s,"<< /Type /XObject /Subtype /Image /Width "+px.Width+" /Height "+px.Height+" /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length "+data.Length+" >>\nstream\n");
      s.Write(data,0,data.Length);Text(s,"\nendstream\nendobj\n");
@@ -525,6 +546,7 @@ static class Program {
  [DllImport("user32.dll")]static extern bool SetProcessDPIAware();
  [STAThread]static int Main(string[] args){
   try{
+   EmbeddedQr.Register();
    if(args.Length>0&&args[0]=="--export"){
     bool inches=args.Length==6 && args[3]=="--in";
     if(args.Length!=3&&args.Length!=5&&!inches)return 2;
