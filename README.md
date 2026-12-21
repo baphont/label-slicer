@@ -8,7 +8,9 @@ JCW-Label 會把交貨便和全家的寄件單 PDF 自動裁成單張標籤，�
 
 ## 下載與啟動
 
-Windows x64 · v1.4.5　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.5/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+正式下載版為 1.4.4.1，支援交貨便。下文的全家標籤功能屬於開發中的 1.4.5，尚未正式發行。
+
+Windows x64 · v1.4.4.1　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4.1/JCW-Label.exe)　·　[SHA-256](https://github.com/baphont/label-slicer/blob/v1.4.4.1/downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/tags/v1.4.4.1.zip)
 
 Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預設紙張為 4 × 6 吋（101.6 × 152.4 mm），第一次列印前請核對標籤機裡的紙張尺寸。
 

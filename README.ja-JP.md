@@ -8,7 +8,9 @@ JCW-Label は台湾のセブン‐イレブン「交貨便」とファミリー�
 
 ## ダウンロードと起動
 
-Windows x64 · v1.4.5　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.5/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[ソースコードをダウンロード（ZIP）](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+正式配布版 1.4.4.1 は「交貨便」に対応しています。以下のファミリーマート向け機能は開発中の 1.4.5 のもので、まだ正式配布されていません。
+
+Windows x64 · v1.4.4.1　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4.1/JCW-Label.exe)　·　[SHA-256](https://github.com/baphont/label-slicer/blob/v1.4.4.1/downloads/SHA256SUMS.txt)　·　[ソースコードをダウンロード（ZIP）](https://github.com/baphont/label-slicer/archive/refs/tags/v1.4.4.1.zip)
 
 Windows 10／11 の 64 ビット版でインストールせずに使えます。直接印刷にはプリンタードライバーが必要です。初期設定は 4 × 6 インチ（101.6 × 152.4 mm）です。印刷前に実際の用紙サイズと合わせてください。
 
