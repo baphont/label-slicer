@@ -8,7 +8,7 @@ JCW-Label 會把交貨便 PDF 裡的寄件單自動裁成單張標籤，勾選�
 
 ## 下載與啟動
 
-Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+Windows x64 · v1.4.4.1　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4.1/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[下載原始碼 ZIP](https://github.com/baphont/label-slicer/archive/refs/tags/v1.4.4.1.zip)
 
 Windows 10／11 x64，免安裝。直接列印需要印表機驅動程式。預設紙張為 4 × 6 吋（101.6 × 152.4 mm），第一次列印前請核對標籤機裡的紙張尺寸。
 

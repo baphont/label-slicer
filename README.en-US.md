@@ -8,7 +8,7 @@ JCW-Label automatically crops individual labels from Taiwan 7-ELEVEN 交貨便 s
 
 ## Download and start
 
-Windows x64 · v1.4.4　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[Download source ZIP](https://github.com/baphont/label-slicer/archive/refs/heads/main.zip)
+Windows x64 · v1.4.4.1　·　[JCW-Label.exe](https://github.com/baphont/label-slicer/releases/download/v1.4.4.1/JCW-Label.exe)　·　[SHA-256](downloads/SHA256SUMS.txt)　·　[Download source ZIP](https://github.com/baphont/label-slicer/archive/refs/tags/v1.4.4.1.zip)
 
 Run the EXE on Windows 10 or 11 x64 without installing it. Direct printing requires a printer driver. Check that the default 4 × 6 in (101.6 × 152.4 mm) matches the loaded stock.
 
